@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#141514">
+  <meta name="description" content="Negative Loupe — a local, offline darkroom viewer that removes C-41 orange masks and inverts color or B&W film negatives in real time.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Negative Loupe">
+  <meta property="og:description" content="Remove C-41 orange film masks and invert color or B&W negatives locally on your phone or desktop. Zero uploads, 100% offline.">
+  <title>Negative Loupe</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./pipeline.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle" data-text="appName">Negative Loupe</strong>
+        <span class="ver-line" dir="ltr"><small id="version"></small><span class="byline"> by TaiOne</span></span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="viewport-col" aria-label="Loupe viewport">
+        <div id="stage" class="stage">
+          <canvas id="loupe" width="900" height="600" aria-label="Film preview canvas"></canvas>
+          <video id="cameraVideo" playsinline muted hidden></video>
+          <div class="reticle" aria-hidden="true">
+            <span class="corner tl"></span>
+            <span class="corner tr"></span>
+            <span class="corner bl"></span>
+            <span class="corner br"></span>
+          </div>
+          <div id="pickBanner" class="pick-banner" hidden data-text="pickHint">Tap an unexposed orange border to sample the film base</div>
+          <div id="stageToast" class="toast" role="status" aria-live="polite" hidden></div>
+          <div id="statusNotice" class="notice" role="status" hidden></div>
+          <div id="errorBox" class="error-box" role="alert" hidden>
+            <p id="errorText" data-text="runtimeError">Something went wrong.</p>
+            <button id="reloadBtn" type="button" data-text="reloadApp">Reload</button>
+          </div>
+        </div>
+
+        <div class="meta-strip">
+          <span id="sourceBadge" class="meta-chip" data-text="sourceSampleColor">Sample C-41</span>
+          <button id="baseChip" type="button" class="base-chip" title="Film base RGB">
+            <span id="baseSwatch" class="base-swatch" aria-hidden="true"></span>
+            <span id="baseText" class="mono" dir="ltr">234 · 144 · 82</span>
+          </button>
+          <span id="freezeBadge" class="meta-chip state-frozen" hidden data-text="frozen">Frozen</span>
+        </div>
+      </section>
+
+      <aside class="dock" aria-label="Controls">
+        <div class="mode-row" role="group" aria-label="Film mode">
+          <div class="segmented">
+            <button id="modeColor" type="button" class="seg-btn active" aria-pressed="true" data-text="modeColor">Color</button>
+            <button id="modeBw" type="button" class="seg-btn" aria-pressed="false" data-text="modeBw">B&amp;W</button>
+            <button id="modeRaw" type="button" class="seg-btn" aria-pressed="false" data-text="modeRaw">Raw</button>
+          </div>
+          <button id="toggleAdjust" type="button" class="icon-pill" aria-expanded="false" aria-controls="adjustPanel">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6"/>
+            </svg>
+            <span data-text="adjust">Tone</span>
+          </button>
+        </div>
+
+        <div id="adjustPanel" class="adjust-panel">
+          <div class="slider-grid">
+            <label class="slider-item" for="exposure">
+              <span class="slider-head"><span data-text="exposure">Exposure</span><output id="exposureOut" class="mono" dir="ltr">0.0 EV</output></span>
+              <input id="exposure" type="range" min="-1" max="1" step="0.05" value="0">
+            </label>
+            <label class="slider-item" for="contrast">
+              <span class="slider-head"><span data-text="contrast">Contrast</span><output id="contrastOut" class="mono" dir="ltr">0</output></span>
+              <input id="contrast" type="range" min="-50" max="50" step="1" value="0">
+            </label>
+            <label class="slider-item" for="temp">
+              <span class="slider-head"><span data-text="temp">Warmth</span><output id="tempOut" class="mono" dir="ltr">0</output></span>
+              <input id="temp" type="range" min="-50" max="50" step="1" value="0">
+            </label>
+            <label class="slider-item" for="tint">
+              <span class="slider-head"><span data-text="tint">Tint</span><output id="tintOut" class="mono" dir="ltr">0</output></span>
+              <input id="tint" type="range" min="-50" max="50" step="1" value="0">
+            </label>
+            <label class="slider-item" for="maskStrength">
+              <span class="slider-head"><span data-text="maskStrength">Mask removal</span><output id="maskOut" class="mono" dir="ltr">100%</output></span>
+              <input id="maskStrength" type="range" min="0" max="100" step="1" value="100">
+            </label>
+          </div>
+
+          <div class="utility-row">
+            <button id="sampleColorBtn" type="button" class="mini-btn" data-text="sampleColor">C-41 sample</button>
+            <button id="sampleBwBtn" type="button" class="mini-btn" data-text="sampleBw">B&amp;W sample</button>
+            <button id="autoBaseBtn" type="button" class="mini-btn" data-text="autoBase">Auto base</button>
+            <button id="rotateBtn" type="button" class="mini-btn" data-text="rotate">Rotate 90°</button>
+            <button id="flipBtn" type="button" class="mini-btn" aria-pressed="false" data-text="flip">Flip H</button>
+            <button id="resetAdjustBtn" type="button" class="mini-btn" data-text="resetTone">Reset</button>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button id="cameraBtn" type="button" class="act-btn" aria-pressed="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 8h3l2-3h6l2 3h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/>
+              <circle cx="12" cy="14" r="3.5"/>
+            </svg>
+            <span data-text="camera">Camera</span>
+          </button>
+
+          <button id="importBtn" type="button" class="act-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <circle cx="8.5" cy="9.5" r="1.5"/>
+              <path d="M21 15l-5-5L5 20"/>
+            </svg>
+            <span data-text="import">Import</span>
+          </button>
+          <input id="fileInput" type="file" accept="image/*" hidden>
+
+          <button id="freezeBtn" type="button" class="shutter-btn" aria-pressed="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="8"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span id="freezeLabel" data-text="freeze">Freeze</span>
+          </button>
+
+          <button id="pickBaseBtn" type="button" class="act-btn" aria-pressed="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
+              <circle cx="12" cy="12" r="5"/>
+            </svg>
+            <span data-text="pickBase">Sample</span>
+          </button>
+
+          <button id="saveBtn" type="button" class="act-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v11M7 10l5 5 5-5M5 19h14"/>
+            </svg>
+            <span data-text="save">Save</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="share-top">
+      <button id="shareBtn" type="button" class="share-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+          <polyline points="16 6 12 2 8 6"/>
+          <line x1="12" y1="2" x2="12" y2="15"/>
+        </svg>
+        <span data-text="shareApp">Share this tool</span>
+      </button>
+    </div>
+
+    <div class="guide-body">
+      <p data-text="guideIntro"></p>
+      <p data-text="guideMask"></p>
+      <p data-text="guidePrivacy"></p>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="neg-loupe.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore more tools by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=neg-loupe&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+</body>
+</html>
