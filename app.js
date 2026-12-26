@@ -30,10 +30,13 @@
   const toggleAdjustBtn = el('toggleAdjust');
   const fileInput = el('fileInput');
   const toastEl = el('stageToast');
+  const toastTextEl = el('toastText');
+  const toastUndoBtn = el('toastUndo');
   const noticeEl = el('statusNotice');
   const errorBox = el('errorBox');
   const pickBanner = el('pickBanner');
   const freezeBadge = el('freezeBadge');
+  const zoomBtn = el('zoomBtn');
 
   // Offscreen buffers for fast LUT-based real-time inversion.
   const srcCanvas = document.createElement('canvas');
@@ -90,11 +93,21 @@
   let rafId = 0;
   let frozen = false;
   let picking = false;
+  let zoomed = false;
+  let panX = 0;
+  let panY = 0;
+  let panActive = false;
+  let panMoved = false;
+  let panStartX = 0;
+  let panStartY = 0;
+  let panOriginX = 0;
+  let panOriginY = 0;
   let autoBase = [...NegLoupePipeline.DEFAULT_COLOR_BASE];
   let manualBase = null;
   let cachedLevels = null;
   let lastLevelTs = 0;
   let toastTimer = 0;
+  let currentUndo = null;
   let noticeKey = null;
 
   function t(key) {
@@ -117,14 +130,83 @@
     }
   }
 
-  function showToast(text) {
+  function hideToast() {
+    clearTimeout(toastTimer);
+    currentUndo = null;
+    if (toastUndoBtn) toastUndoBtn.hidden = true;
+    if (!toastEl) return;
+    try {
+      if (typeof toastEl.hidePopover === 'function' && toastEl.matches(':popover-open')) {
+        toastEl.hidePopover();
+      }
+    } catch {}
+    toastEl.hidden = true;
+  }
+
+  function showToast(text, options = {}) {
     if (!toastEl) return;
     clearTimeout(toastTimer);
-    toastEl.textContent = text;
+    const undoAction = typeof options.undoAction === 'function' ? options.undoAction : null;
+    const duration = options.duration || (undoAction ? 5200 : 2000);
+    currentUndo = undoAction;
+    if (toastTextEl) toastTextEl.textContent = text;
+    else toastEl.textContent = text;
+    if (toastUndoBtn) {
+      toastUndoBtn.hidden = !undoAction;
+      toastUndoBtn.textContent = t('undo');
+    }
     toastEl.hidden = false;
-    toastTimer = setTimeout(() => {
-      toastEl.hidden = true;
-    }, 1800);
+    try {
+      if (typeof toastEl.showPopover === 'function' && !toastEl.matches(':popover-open')) {
+        toastEl.showPopover();
+      }
+    } catch {}
+    toastTimer = setTimeout(() => hideToast(), duration);
+  }
+
+  if (toastUndoBtn) {
+    toastUndoBtn.onclick = () => {
+      const fn = currentUndo;
+      hideToast();
+      if (fn) fn();
+    };
+  }
+
+  function captureSnapshot() {
+    const w = rawOriginalCanvas.width;
+    const h = rawOriginalCanvas.height;
+    const imageData = (w > 0 && h > 0) ? rawOriginalCtx.getImageData(0, 0, w, h) : null;
+    return {
+      sourceType,
+      prefs: { ...prefs },
+      manualBase: manualBase ? [...manualBase] : null,
+      imageData
+    };
+  }
+
+  function restoreSnapshot(snap) {
+    if (!snap) return;
+    stopCamera();
+    frozen = false;
+    setPicking(false);
+    setNotice(null);
+    prefs = { ...DEFAULT_PREFS, ...snap.prefs };
+    manualBase = snap.manualBase ? [...snap.manualBase] : null;
+    sourceType = snap.sourceType || 'sample-color';
+    if (snap.imageData) {
+      rawOriginalCanvas.width = snap.imageData.width;
+      rawOriginalCanvas.height = snap.imageData.height;
+      rawOriginalCtx.putImageData(snap.imageData, 0, 0);
+    }
+    savePrefs();
+    updateModeUi();
+    updateSliderUi();
+    updateSourceBadge();
+    updateFreezeUi();
+    syncTransformedSource();
+    recomputeBaseAndLevels(!manualBase, false);
+    renderFrame();
+    showToast(t('undone'));
   }
 
   function setNotice(key) {
@@ -163,15 +245,76 @@
       import: 'sourceImport'
     };
     el('sourceBadge').textContent = t(map[sourceType] || 'sourceSampleColor');
+    updateSampleBtnUi();
+    updateActionEmphasis();
+  }
+
+  function updateSampleBtnUi() {
+    const btn = el('sampleBtn');
+    if (!btn) return;
+    const nextKey = sourceType === 'sample-color' ? 'sampleBw' : 'sampleColor';
+    btn.dataset.text = nextKey;
+    btn.textContent = t(nextKey);
+  }
+
+  function updateActionEmphasis() {
+    const isLive = Boolean(stream);
+    const freezeBtn = el('freezeBtn');
+    freezeBtn.disabled = !isLive;
+    if (!isLive && frozen) frozen = false;
+
+    let primaryId = 'cameraBtn';
+    if (isLive && !frozen) primaryId = 'freezeBtn';
+    else if ((isLive && frozen) || sourceType === 'import') primaryId = 'saveBtn';
+
+    for (const id of ['cameraBtn', 'importBtn', 'freezeBtn', 'pickBaseBtn', 'saveBtn']) {
+      el(id).classList.toggle('is-primary', id === primaryId);
+    }
   }
 
   function updateFreezeUi() {
+    const isLive = Boolean(stream);
+    if (!isLive) frozen = false;
     const btn = el('freezeBtn');
     const lbl = el('freezeLabel');
+    btn.disabled = !isLive;
     btn.setAttribute('aria-pressed', frozen ? 'true' : 'false');
     lbl.textContent = t(frozen ? 'resume' : 'freeze');
     freezeBadge.hidden = !frozen;
     freezeBadge.textContent = t('frozen');
+    updateActionEmphasis();
+  }
+
+  function updateZoomUi() {
+    const scale = zoomed ? 2 : 1;
+    if (!zoomed) {
+      panX = 0;
+      panY = 0;
+    }
+    stage.classList.toggle('zoomed', zoomed);
+    canvas.style.transform = zoomed ? `translate(${panX}px, ${panY}px) scale(${scale})` : '';
+    if (zoomBtn) {
+      zoomBtn.textContent = zoomed ? '2×' : '1×';
+      zoomBtn.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
+      zoomBtn.setAttribute('aria-label', t('zoomLoupe'));
+      zoomBtn.setAttribute('title', t('zoomLoupe'));
+    }
+  }
+
+  function updateSliderStates() {
+    const disabledByMode = {
+      color: new Set(),
+      bw: new Set(['tint', 'maskStrength']),
+      raw: new Set(['exposure', 'contrast', 'temp', 'tint', 'maskStrength'])
+    };
+    const disabledSet = disabledByMode[prefs.mode] || disabledByMode.color;
+    for (const id of ['exposure', 'contrast', 'temp', 'tint', 'maskStrength']) {
+      const input = el(id);
+      const isOff = disabledSet.has(id);
+      input.disabled = isOff;
+      const item = input.closest('.slider-item');
+      if (item) item.classList.toggle('is-disabled', isOff);
+    }
   }
 
   function updateModeUi() {
@@ -182,6 +325,7 @@
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     }
+    updateSliderStates();
   }
 
   function updateSliderUi() {
@@ -204,6 +348,9 @@
     const [r, g, b] = base || autoBase;
     el('baseSwatch').style.background = `rgb(${r}, ${g}, ${b})`;
     el('baseText').textContent = `${String(r).padStart(3, ' ')} · ${String(g).padStart(3, ' ')} · ${String(b).padStart(3, ' ')}`;
+    const chip = el('baseChip');
+    chip.classList.toggle('is-manual', Boolean(manualBase));
+    chip.setAttribute('aria-label', t('baseResetTip'));
   }
 
   function translate() {
@@ -219,6 +366,7 @@
       el(id).setAttribute('aria-label', dict[id]);
     }
     el('baseChip').setAttribute('title', dict.baseResetTip);
+    el('baseChip').setAttribute('aria-label', dict.baseResetTip);
 
     for (const node of document.querySelectorAll('[data-text]')) {
       const key = node.dataset.text;
@@ -231,6 +379,7 @@
 
     updateSourceBadge();
     updateFreezeUi();
+    updateZoomUi();
     if (noticeKey) noticeEl.textContent = dict[noticeKey] || '';
 
     const fb = el('feedback');
@@ -289,16 +438,24 @@
     return true;
   }
 
-  function recomputeBaseAndLevels(force = false) {
+  function recomputeBaseAndLevels(force = false, smooth = false) {
     if (!srcImageData) return;
     const w = srcImageData.width;
     const h = srcImageData.height;
     const targetMode = prefs.mode === 'bw' ? 'bw' : 'color';
     if (force || !manualBase) {
-      autoBase = NegLoupePipeline.detectFilmBase(srcImageData.data, w, h, targetMode);
+      const detected = NegLoupePipeline.detectFilmBase(srcImageData.data, w, h, targetMode);
+      autoBase = (smooth && !force && autoBase)
+        ? NegLoupePipeline.blendBase(autoBase, detected, 0.28)
+        : detected;
     }
     const activeBase = manualBase || autoBase;
-    cachedLevels = NegLoupePipeline.buildAutoLevels(srcImageData.data, w, h, activeBase, targetMode);
+    const nextLevels = NegLoupePipeline.buildAutoLevels(srcImageData.data, w, h, activeBase, targetMode, {
+      preserveBaseBalance: Boolean(manualBase)
+    });
+    cachedLevels = (smooth && !force && cachedLevels)
+      ? NegLoupePipeline.blendLevels(cachedLevels, nextLevels, 0.28)
+      : nextLevels;
     updateBaseChip(activeBase);
   }
 
@@ -315,7 +472,8 @@
       tint: prefs.tint,
       maskStrength: prefs.maskStrength,
       base: activeBase,
-      levels: cachedLevels
+      levels: cachedLevels,
+      preserveBaseBalance: Boolean(manualBase)
     });
     if (res?.base && !manualBase) {
       autoBase = res.base;
@@ -419,7 +577,7 @@
       rawOriginalCtx.drawImage(video, 0, 0, w, h);
       syncTransformedSource();
       if (!cachedLevels || ts - lastLevelTs > 420) {
-        recomputeBaseAndLevels(!manualBase);
+        recomputeBaseAndLevels(!cachedLevels, Boolean(cachedLevels));
         lastLevelTs = ts;
       }
       renderFrame();
@@ -478,9 +636,12 @@
     pickBanner.hidden = !picking;
   }
 
-  // Export inverted positive as local PNG
+  // Export inverted positive as local PNG with timestamp to avoid collisions
   function savePng() {
-    const filename = `neg-loupe-${RELEASE}.png`;
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+    const filename = `neg-loupe-${RELEASE}-${stamp}.png`;
     const fallback = () => {
       try {
         const a = document.createElement('a');
@@ -592,28 +753,39 @@
     el(id).onchange = () => savePrefs();
   }
 
-  el('sampleColorBtn').onclick = () => { loadSample('color'); showToast(t('sampleColor')); };
-  el('sampleBwBtn').onclick = () => { loadSample('bw'); showToast(t('sampleBw')); };
-
-  el('autoBaseBtn').onclick = () => {
-    manualBase = null;
-    recomputeBaseAndLevels(true);
-    renderFrame();
-    showToast(t('baseAutoDone'));
+  el('sampleBtn').onclick = () => {
+    const nextKind = sourceType === 'sample-color' ? 'bw' : 'color';
+    const shouldOfferUndo = sourceType === 'import';
+    const snap = shouldOfferUndo ? captureSnapshot() : null;
+    loadSample(nextKind);
+    if (shouldOfferUndo) {
+      showToast(t(nextKind === 'bw' ? 'sampleBw' : 'sampleColor'), {
+        undoAction: () => restoreSnapshot(snap)
+      });
+    } else {
+      showToast(t(nextKind === 'bw' ? 'sampleBw' : 'sampleColor'));
+    }
   };
 
   el('baseChip').onclick = () => {
     manualBase = null;
-    recomputeBaseAndLevels(true);
+    recomputeBaseAndLevels(true, false);
     renderFrame();
     showToast(t('baseAutoDone'));
   };
+
+  if (zoomBtn) {
+    zoomBtn.onclick = () => {
+      zoomed = !zoomed;
+      updateZoomUi();
+    };
+  }
 
   el('rotateBtn').onclick = () => {
     prefs.rotation = (prefs.rotation + 90) % 360;
     savePrefs();
     syncTransformedSource();
-    recomputeBaseAndLevels(!manualBase);
+    recomputeBaseAndLevels(!manualBase, false);
     renderFrame();
   };
 
@@ -622,11 +794,12 @@
     savePrefs();
     updateSliderUi();
     syncTransformedSource();
-    recomputeBaseAndLevels(!manualBase);
+    recomputeBaseAndLevels(!manualBase, false);
     renderFrame();
   };
 
   el('resetAdjustBtn').onclick = () => {
+    const snap = captureSnapshot();
     prefs.exposure = 0;
     prefs.contrast = 0;
     prefs.temp = 0;
@@ -635,12 +808,16 @@
     prefs.flipH = false;
     prefs.rotation = 0;
     manualBase = null;
+    zoomed = false;
     savePrefs();
     updateSliderUi();
+    updateZoomUi();
     syncTransformedSource();
-    recomputeBaseAndLevels(true);
+    recomputeBaseAndLevels(true, false);
     renderFrame();
-    showToast(t('resetDone'));
+    showToast(t('resetDone'), {
+      undoAction: () => restoreSnapshot(snap)
+    });
   };
 
   el('cameraBtn').onclick = () => { void toggleCamera(); };
@@ -652,6 +829,7 @@
   };
 
   el('freezeBtn').onclick = () => {
+    if (!stream) return;
     frozen = !frozen;
     updateFreezeUi();
     if (stream && !frozen && !rafId) {
@@ -663,8 +841,51 @@
   el('pickBaseBtn').onclick = () => setPicking(!picking);
   el('saveBtn').onclick = () => savePng();
 
+  // Double-click canvas to toggle 2x loupe zoom (when not picking base).
+  canvas.addEventListener('dblclick', event => {
+    if (picking) return;
+    event.preventDefault();
+    zoomed = !zoomed;
+    updateZoomUi();
+  });
+
+  // Pointer pan when zoomed 2x.
+  canvas.addEventListener('pointerdown', event => {
+    if (!zoomed || event.button !== 0) return;
+    panActive = true;
+    panMoved = false;
+    panStartX = event.clientX;
+    panStartY = event.clientY;
+    panOriginX = panX;
+    panOriginY = panY;
+    stage.classList.add('panning');
+    try { canvas.setPointerCapture(event.pointerId); } catch {}
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!panActive) return;
+    const dx = event.clientX - panStartX;
+    const dy = event.clientY - panStartY;
+    if (Math.hypot(dx, dy) > 6) panMoved = true;
+    const maxX = Math.max(40, stage.clientWidth * 0.45);
+    const maxY = Math.max(40, stage.clientHeight * 0.45);
+    panX = Math.max(-maxX, Math.min(maxX, panOriginX + dx));
+    panY = Math.max(-maxY, Math.min(maxY, panOriginY + dy));
+    canvas.style.transform = `translate(${panX}px, ${panY}px) scale(2)`;
+  });
+  const endPan = () => {
+    if (!panActive) return;
+    panActive = false;
+    stage.classList.remove('panning');
+  };
+  canvas.addEventListener('pointerup', endPan);
+  canvas.addEventListener('pointercancel', endPan);
+
   // Sample film base directly from clicked canvas coordinates.
   canvas.addEventListener('click', event => {
+    if (panMoved) {
+      panMoved = false;
+      return;
+    }
     if (!picking || !srcImageData) return;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -672,7 +893,7 @@
     const ny = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
     manualBase = NegLoupePipeline.sampleBaseAt(srcImageData.data, srcImageData.width, srcImageData.height, nx, ny);
     setPicking(false);
-    recomputeBaseAndLevels(false);
+    recomputeBaseAndLevels(false, false);
     renderFrame();
     showToast(t('basePicked'));
   });
@@ -697,6 +918,7 @@
     } else if (event.key === 'Escape' && picking) {
       setPicking(false);
     } else if (event.key === ' ' && !dialog.open && event.target.tagName !== 'BUTTON') {
+      if (!stream) return;
       event.preventDefault();
       el('freezeBtn').click();
     }

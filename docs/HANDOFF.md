@@ -10,7 +10,7 @@
 
 ## 預覽編號與 Beta 標記
 
-- 版本標記：`v001 · Beta`（`version.js` 保持 `const RELEASE = 'v001';`，頁首顯示 `v001 · Beta by TaiOne`）。
+- 版本標記：`v002 · Beta`（`version.js` 保持 `const RELEASE = 'v002';`，頁首顯示 `v002 · Beta by TaiOne`）。
 - 離線單檔：`offline.html` 由 `node tools/offline.mjs` 產生，內含全部 CSS、JS（含 `pipeline.js`）與完整 `LICENSE`。
 
 ## 歷史版本
@@ -27,12 +27,14 @@
 
 ## 驗收結果與實機待測項目
 
-- 自動化驗證（2026-12-25，全過）：
-  - `node --test tools/verify.mjs`：20/20 PASS（含 18 語系一致性、離線單檔與白名單、Service Worker 快取隔離、GoatCounter 隱私隔離、C-41 橘色遮罩去除與黑白反轉準確度）。
+- **v002 依 `docs/REVIEW.md` 修繕摘要（2026-12-26）**：
+  - **手動吸管校準與即時平滑**：`pipeline.js` 的 `buildAutoLevels()` 新增 `preserveBaseBalance` 耦合亮度軸色階，手動取片基時不再被分通道拉伸抵銷色彩比例；`processImageData()` 跳過黑白模式冗餘 LUT；新增 `blendBase()` / `blendLevels()` 讓 `cameraLoop` 每 420ms 重算採 EMA 平滑過渡不閃爍。
+  - **情境感知主強調鍵**：依來源動態切換 `.is-primary`（範例模式突顯 `#cameraBtn`、即時鏡頭突顯 `#freezeBtn`、定格或匯入照突顯 `#saveBtn`），非鏡頭模式停用 `#freezeBtn` 與空白鍵空轉。
+  - **精簡控制列、防誤觸 Undo（R099）、Top Layer Toast（R098）與 2× Loupe**：18 語系 `pickBase` 改為「取片基 / Pick base」消除 `Sample` 撞詞；移除重複 `#autoBaseBtn` 並強化 `#baseChip` 重置圖示與 44px 熱區；雙範例收斂為 `#sampleBtn`，覆蓋匯入照與重設調整皆提供 5 秒復原（Undo）按鈕；`#stageToast` 升級原生 `popover="manual"` Top Layer；依模式停用無效滑桿（B&W 停用 `tint`/`maskStrength`，Raw 停用全部 5 條）；新增 `1× / 2×` 放大檢視與拖曳平移；PNG 匯出檔名附加時間戳。
+- 自動化驗證（2026-12-26，全過）：
+  - `node --test tools/verify.mjs`：22/22 PASS（含 18 語系一致性、離線單檔、手動吸管色彩比例保留與 EMA 平滑、情境化主 CTA 與 Top Layer Toast）。
   - `node ../webapp-kit/tools/stability-lint.mjs neg-loupe`：0 error(s), 0 warn(s)。
   - `node ../webapp-kit/tools/stability-smoke.mjs neg-loupe`：5/5 gates PASS。
-  - 無頭 Edge CDP 核心互動驗證：0 `console.error` / 0 `pageerror`；桌面 `1280×800` 與手機 `390×844`（`zh-TW`、`de`、`ar` RTL）皆 `0px` 水平溢位；彩負/黑白/原片像素、曝光滑桿、旋轉 90°/重設、定格切換、7×7 吸管取樣、`?` 說明對話框與 `file://` 直開 `offline.html` 均通過。
-  - 自動片基偵測驗證：`AUTO_COLOR_BASE = [234, 144, 82]`、`AUTO_BW_BASE = [232, 232, 232]`（成功排除齒孔直射燈箱白光）。
 - 實機待測：iPhone Safari／iPadOS Safari／Android Chrome 實機開後鏡頭對準實體燈箱上的彩色負片（Portra / Gold / Superia）與黑白負片，驗證對焦距離、自動白平衡與長按存圖體驗。
 
 ## 已知限制與下一步

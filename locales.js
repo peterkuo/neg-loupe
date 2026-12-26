@@ -52,7 +52,7 @@ const messages = {
     "freeze": "Freeze",
     "resume": "Resume",
     "frozen": "Frozen",
-    "pickBase": "Sample",
+    "pickBase": "Pick base",
     "save": "Save",
     "shareApp": "Share this tool",
     "shareText": "Negative Loupe — invert C-41 color and B&W film negatives locally with zero uploads.",
@@ -79,8 +79,11 @@ const messages = {
     "runtimeError": "Something went wrong while rendering.",
     "reloadApp": "Reload",
     "guideIntro": "Place your negative strip on a white screen or lightbox and aim the **Camera**, or press **Import** to load a photo. A built-in **C-41 sample** opens right away so you can test inversion immediately.",
-    "guideMask": "Choose **Color** to strip the orange film base automatically, or tap **Sample** and touch an unexposed border edge to calibrate a specific film stock. Use **B&W** for silver negatives, **Raw** to compare the original strip, **Freeze** to inspect, and **Save** to export PNG.",
-    "guidePrivacy": "**Zero uploads:** every pixel inversion, color adjustment, and PNG export runs strictly on your device. Live camera requires **HTTPS** and works completely offline after caching."
+    "guideMask": "Choose **Color** to strip the orange film base automatically, or tap **Pick base** and touch an unexposed border edge to calibrate a specific film stock. Use **B&W** for silver negatives, **Raw** to compare the original strip, **Freeze** to inspect, and **Save** to export PNG.",
+    "guidePrivacy": "**Zero uploads:** every pixel inversion, color adjustment, and PNG export runs strictly on your device. Live camera requires **HTTPS** and works completely offline after caching.",
+    "undo": "Undo",
+    "undone": "Restored",
+    "zoomLoupe": "Toggle 2× loupe zoom"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -133,7 +136,7 @@ const messages = {
     "freeze": "定格",
     "resume": "繼續",
     "frozen": "已定格",
-    "pickBase": "取樣",
+    "pickBase": "取片基",
     "save": "存圖",
     "shareApp": "分享這個工具",
     "shareText": "底片正像觀片鏡 — 離線去除彩色負片橘色遮罩並即時反轉成正片，零上傳隱私安心。",
@@ -161,7 +164,10 @@ const messages = {
     "reloadApp": "重新載入",
     "guideIntro": "將底片放在白螢幕或觀片燈箱上，按下**鏡頭**對準即可即時檢視，或按**匯入**載入照片。打開時已內建**彩負範例**，沒有底片也能立刻體驗反轉效果。",
     "guideMask": "切換**彩負**會自動去除橘色片基遮罩；若不同底片色偏明顯，按**取樣**後輕點片邊未曝光處即可精準校正。另提供**黑白**銀鹽模式、**原片**對照、**定格**細看與本機**存圖**。",
-    "guidePrivacy": "**零上傳隱私：**所有像素反轉、白平衡與 PNG 輸出都在你的裝置本機完成。即時鏡頭需透過 **HTTPS** 開啟；快取後即可 100% 離線使用。"
+    "guidePrivacy": "**零上傳隱私：**所有像素反轉、白平衡與 PNG 輸出都在你的裝置本機完成。即時鏡頭需透過 **HTTPS** 開啟；快取後即可 100% 離線使用。",
+    "undo": "復原",
+    "undone": "已復原",
+    "zoomLoupe": "切換 2× 放大檢視"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -214,7 +220,7 @@ const messages = {
     "freeze": "定格",
     "resume": "继续",
     "frozen": "已定格",
-    "pickBase": "取样",
+    "pickBase": "取片基",
     "save": "存图",
     "shareApp": "分享此工具",
     "shareText": "底片正像观片镜 — 离线去除彩色负片橘色遮罩并实时反转为正片，零上传更安心。",
@@ -242,7 +248,10 @@ const messages = {
     "reloadApp": "重新加载",
     "guideIntro": "将底片放在白屏或观片灯箱上，按下**镜头**对准即可实时查看，或按**导入**载入照片。打开时已内置**彩负示例**，无需底片即可体验反转效果。",
     "guideMask": "选择**彩负**会自动去除橘色片基遮罩；如需针对不同底片校准，点按**取样**再点击未曝光片边。另支持**黑白**、**原片**对比、**定格**与本地**存图**。",
-    "guidePrivacy": "**零上传隐私：**所有像素反转与 PNG 导出均在本地完成。实时镜头需要 **HTTPS**；缓存后即可完全离线使用。"
+    "guidePrivacy": "**零上传隐私：**所有像素反转与 PNG 导出均在本地完成。实时镜头需要 **HTTPS**；缓存后即可完全离线使用。",
+    "undo": "撤销",
+    "undone": "已撤销",
+    "zoomLoupe": "切换 2× 放大查看"
   },
   "ja": {
     "name": "日本語",
@@ -295,7 +304,7 @@ const messages = {
     "freeze": "停止",
     "resume": "再開",
     "frozen": "停止中",
-    "pickBase": "採取",
+    "pickBase": "ベース採取",
     "save": "保存",
     "shareApp": "このツールを共有",
     "shareText": "ネガルーペ — C-41 のオレンジマスクを端末内で除去し、カラー／白黒ネガをリアルタイム反転。",
@@ -323,7 +332,10 @@ const messages = {
     "reloadApp": "再読み込み",
     "guideIntro": "ネガを白い画面やライトボックスに置き、**カメラ**で向けるか**読込**で写真を選びます。**C-41 見本**を内蔵しており、すぐに反転を試せます。",
     "guideMask": "**カラー**はオレンジマスクを自動除去します。フィルムごとに合わせるには**採取**を押して未露光の縁をタップ。**白黒**、**原版**比較、**停止**、**保存**にも対応。",
-    "guidePrivacy": "**送信なし：**反転と PNG 出力はすべて端末内で完結します。カメラ利用には **HTTPS** が必要で、キャッシュ後はオフライン動作します。"
+    "guidePrivacy": "**送信なし：**反転と PNG 出力はすべて端末内で完結します。カメラ利用には **HTTPS** が必要で、キャッシュ後はオフライン動作します。",
+    "undo": "元に戻す",
+    "undone": "元に戻しました",
+    "zoomLoupe": "2× ルーペ切替"
   },
   "ko": {
     "name": "한국어",
@@ -376,7 +388,7 @@ const messages = {
     "freeze": "정지",
     "resume": "재개",
     "frozen": "정지됨",
-    "pickBase": "추출",
+    "pickBase": "베이스 추출",
     "save": "저장",
     "shareApp": "이 도구 공유",
     "shareText": "네거티브 루페 — 업로드 없이 기기 내에서 컬러/흑백 필름 네거티브를 실시간 반전합니다.",
@@ -404,7 +416,10 @@ const messages = {
     "reloadApp": "새로 고침",
     "guideIntro": "필름을 흰 화면이나 라이트박스 위에 두고 **카메라**로 비추거나 **불러오기**로 사진을 여세요. 내장 **C-41 샘플**로 바로 반전을 시험할 수 있습니다.",
     "guideMask": "**컬러** 모드는 주황색 마스크를 자동 제거합니다. **추출**을 눌러 미노광 테두리를 찍으면 더 정확합니다. **흑백**, **원본** 비교, **정지**, **저장**을 지원합니다.",
-    "guidePrivacy": "**업로드 없음:** 모든 반전과 PNG 저장은 기기에서만 처리됩니다. 카메라는 **HTTPS**가 필요하며 캐시 후 오프라인으로 동작합니다."
+    "guidePrivacy": "**업로드 없음:** 모든 반전과 PNG 저장은 기기에서만 처리됩니다. 카메라는 **HTTPS**가 필요하며 캐시 후 오프라인으로 동작합니다.",
+    "undo": "실행 취소",
+    "undone": "복원됨",
+    "zoomLoupe": "2× 확대 전환"
   },
   "es": {
     "name": "Español",
@@ -457,7 +472,7 @@ const messages = {
     "freeze": "Fijar",
     "resume": "Seguir",
     "frozen": "Fijado",
-    "pickBase": "Muestra",
+    "pickBase": "Elegir base",
     "save": "Guardar",
     "shareApp": "Compartir herramienta",
     "shareText": "Lupa de Negativos: elimina la máscara naranja C-41 e invierte negativos en local sin subidas.",
@@ -485,7 +500,10 @@ const messages = {
     "reloadApp": "Recargar",
     "guideIntro": "Coloca el negativo sobre una pantalla blanca o mesa de luz y usa la **Cámara**, o pulsa **Importar**. Incluye una **muestra C-41** lista al instante.",
     "guideMask": "**Color** elimina la máscara naranja automáticamente. Pulsa **Muestra** y toca el borde sin exponer para calibrar. También ofrece **B/N**, **Orig.**, **Fijar** y **Guardar**.",
-    "guidePrivacy": "**Sin subidas:** todo se procesa en tu dispositivo. La cámara requiere **HTTPS** y la herramienta funciona sin conexión."
+    "guidePrivacy": "**Sin subidas:** todo se procesa en tu dispositivo. La cámara requiere **HTTPS** y la herramienta funciona sin conexión.",
+    "undo": "Deshacer",
+    "undone": "Restaurado",
+    "zoomLoupe": "Alternar lupa 2×"
   },
   "pt": {
     "name": "Português",
@@ -538,7 +556,7 @@ const messages = {
     "freeze": "Pausar",
     "resume": "Retomar",
     "frozen": "Pausado",
-    "pickBase": "Base",
+    "pickBase": "Captar base",
     "save": "Salvar",
     "shareApp": "Compartilhar",
     "shareText": "Lupa de Negativos — remova a máscara laranja C-41 e inverta negativos localmente sem envios.",
@@ -566,7 +584,10 @@ const messages = {
     "reloadApp": "Recarregar",
     "guideIntro": "Coloque o negativo sobre uma tela branca ou mesa de luz e aponte a **Câmera**, ou toque em **Importar**. Uma **amostra C-41** já abre pronta.",
     "guideMask": "**Cor** remove a máscara laranja automaticamente. Toque em **Base** e selecione a borda para calibrar. Inclui **P&B**, **Orig.**, **Pausar** e **Salvar**.",
-    "guidePrivacy": "**Zero envios:** todo o processamento é local. A câmera exige **HTTPS** e o app funciona offline."
+    "guidePrivacy": "**Zero envios:** todo o processamento é local. A câmera exige **HTTPS** e o app funciona offline.",
+    "undo": "Desfazer",
+    "undone": "Restaurado",
+    "zoomLoupe": "Alternar lupa 2×"
   },
   "fr": {
     "name": "Français",
@@ -619,7 +640,7 @@ const messages = {
     "freeze": "Figer",
     "resume": "Reprendre",
     "frozen": "Figé",
-    "pickBase": "Base",
+    "pickBase": "Pipette",
     "save": "Enreg.",
     "shareApp": "Partager l’outil",
     "shareText": "Loupe Négatif — retirez le masque orange C-41 et inversez vos négatifs localement.",
@@ -647,7 +668,10 @@ const messages = {
     "reloadApp": "Recharger",
     "guideIntro": "Posez le négatif sur un écran blanc ou une table lumineuse et ouvrez la **Caméra**, ou touchez **Importer**. Un **exemple C-41** est inclus.",
     "guideMask": "**Couleur** retire le masque orange. Touchez **Base** puis un bord non exposé pour calibrer. Modes **N&B**, **Brut**, **Figer** et **Enreg.**.",
-    "guidePrivacy": "**Aucun envoi :** tout reste sur votre appareil. La caméra demande **HTTPS** et l’app marche hors ligne."
+    "guidePrivacy": "**Aucun envoi :** tout reste sur votre appareil. La caméra demande **HTTPS** et l’app marche hors ligne.",
+    "undo": "Annuler",
+    "undone": "Rétabli",
+    "zoomLoupe": "Activer loupe 2×"
   },
   "de": {
     "name": "Deutsch",
@@ -700,7 +724,7 @@ const messages = {
     "freeze": "Stopp",
     "resume": "Weiter",
     "frozen": "Fixiert",
-    "pickBase": "Basis",
+    "pickBase": "Basis wählen",
     "save": "Speichern",
     "shareApp": "Tool teilen",
     "shareText": "Negativlupe — C-41-Orangemaske lokal entfernen und Filmnegative sofort umkehren.",
@@ -728,7 +752,10 @@ const messages = {
     "reloadApp": "Neu laden",
     "guideIntro": "Lege das Negativ auf einen weißen Bildschirm oder Leuchttisch und nutze **Kamera** oder **Import**. Eine **C-41 Probe** ist direkt bereit.",
     "guideMask": "**Farbe** entfernt die Orangemaske automatisch. Mit **Basis** den Rand antippen zum Kalibrieren. Dazu **S/W**, **Roh**, **Stopp** und **Speichern**.",
-    "guidePrivacy": "**Kein Upload:** alles läuft lokal im Gerät. Die Kamera benötigt **HTTPS**; danach voll offline nutzbar."
+    "guidePrivacy": "**Kein Upload:** alles läuft lokal im Gerät. Die Kamera benötigt **HTTPS**; danach voll offline nutzbar.",
+    "undo": "Rückgängig",
+    "undone": "Wiederhergestellt",
+    "zoomLoupe": "2× Lupe umschalten"
   },
   "it": {
     "name": "Italiano",
@@ -781,7 +808,7 @@ const messages = {
     "freeze": "Blocca",
     "resume": "Riprendi",
     "frozen": "Bloccato",
-    "pickBase": "Base",
+    "pickBase": "Preleva base",
     "save": "Salva",
     "shareApp": "Condividi",
     "shareText": "Lente Negativi — rimuovi la maschera arancione C-41 in locale senza caricamenti.",
@@ -809,7 +836,10 @@ const messages = {
     "reloadApp": "Ricarica",
     "guideIntro": "Appoggia il negativo su uno schermo bianco e usa **Camera** o **Importa**. Un **campione C-41** è già pronto.",
     "guideMask": "**Colore** rimuove la maschera arancione. Tocca **Base** sul bordo per calibrare. Include **B/N**, **Orig.**, **Blocca** e **Salva**.",
-    "guidePrivacy": "**Nessun upload:** tutto avviene in locale. Serve **HTTPS** per la fotocamera; offline dopo la cache."
+    "guidePrivacy": "**Nessun upload:** tutto avviene in locale. Serve **HTTPS** per la fotocamera; offline dopo la cache.",
+    "undo": "Annulla",
+    "undone": "Ripristinato",
+    "zoomLoupe": "Attiva lente 2×"
   },
   "ru": {
     "name": "Русский",
@@ -862,7 +892,7 @@ const messages = {
     "freeze": "Стоп",
     "resume": "Пуск",
     "frozen": "Стоп-кадр",
-    "pickBase": "База",
+    "pickBase": "Взять базу",
     "save": "Сохранить",
     "shareApp": "Поделиться",
     "shareText": "Негативная лупа — локальное удаление оранжевой маски C-41 и инверсия плёнки без загрузок.",
@@ -890,7 +920,10 @@ const messages = {
     "reloadApp": "Обновить",
     "guideIntro": "Положите плёнку на белый экран и откройте **Камеру** или **Импорт**. Встроен **образец C-41**.",
     "guideMask": "**Цвет** убирает оранжевую маску. Нажмите **База** и выберите край для калибровки. Есть **Ч/Б**, **Сырой**, **Стоп** и **Сохранить**.",
-    "guidePrivacy": "**Без загрузок:** всё обрабатывается локально. Для камеры нужен **HTTPS**."
+    "guidePrivacy": "**Без загрузок:** всё обрабатывается локально. Для камеры нужен **HTTPS**.",
+    "undo": "Отменить",
+    "undone": "Восстановлено",
+    "zoomLoupe": "Лупа 2×"
   },
   "tr": {
     "name": "Türkçe",
@@ -943,7 +976,7 @@ const messages = {
     "freeze": "Dondur",
     "resume": "Sürdür",
     "frozen": "Donuk",
-    "pickBase": "Örnek",
+    "pickBase": "Taban seç",
     "save": "Kaydet",
     "shareApp": "Paylaş",
     "shareText": "Negatif Büyüteç — C-41 turuncu maskesini yükleme olmadan yerel olarak kaldırın.",
@@ -971,7 +1004,10 @@ const messages = {
     "reloadApp": "Yenile",
     "guideIntro": "Negatifi beyaz ekrana koyun ve **Kamera** ile bakın veya **Al** ile fotoğraf açın. Dahili **C-41 örnek** hazırdır.",
     "guideMask": "**Renkli** turuncu maskeyi kaldırır. **Örnek** ile kenardan kalibre edin. **S/B**, **Ham**, **Dondur** ve **Kaydet** desteklenir.",
-    "guidePrivacy": "**Yükleme yok:** her şey cihazınızda işlenir. Kamera için **HTTPS** gerekir."
+    "guidePrivacy": "**Yükleme yok:** her şey cihazınızda işlenir. Kamera için **HTTPS** gerekir.",
+    "undo": "Geri al",
+    "undone": "Geri alındı",
+    "zoomLoupe": "2× büyüteci aç/kapat"
   },
   "ar": {
     "name": "العربية",
@@ -1024,7 +1060,7 @@ const messages = {
     "freeze": "تجميد",
     "resume": "متابعة",
     "frozen": "مجمّد",
-    "pickBase": "عيّنة",
+    "pickBase": "التقاط الأساس",
     "save": "حفظ",
     "shareApp": "مشاركة الأداة",
     "shareText": "مكبّر النيجاتيف — إزالة القناع البرتقالي C-41 وعكس الأفلام محليًا دون رفع.",
@@ -1052,7 +1088,10 @@ const messages = {
     "reloadApp": "إعادة تحميل",
     "guideIntro": "ضع الفيلم على شاشة بيضاء واستخدم **الكاميرا** أو **استيراد**. تتوفر **عينة C-41** فورًا.",
     "guideMask": "يزيل وضع **ملوّن** القناع البرتقالي تلقائيًا. اختر **عيّنة** والمس الحافة للمعايرة.",
-    "guidePrivacy": "**دون رفع:** كل المعالجة تتم محليًا. تتطلب الكاميرا **HTTPS**."
+    "guidePrivacy": "**دون رفع:** كل المعالجة تتم محليًا. تتطلب الكاميرا **HTTPS**.",
+    "undo": "تراجع",
+    "undone": "تم الاسترجاع",
+    "zoomLoupe": "تبديل التكبير 2×"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1105,7 +1144,7 @@ const messages = {
     "freeze": "रोकें",
     "resume": "जारी",
     "frozen": "स्थिर",
-    "pickBase": "नमूना",
+    "pickBase": "बेस चुनें",
     "save": "सहेजें",
     "shareApp": "टूल साझा करें",
     "shareText": "नेगेटिव लूप — बिना अपलोड के स्थानीय रूप से C-41 नारंगी मास्क हटाएँ।",
@@ -1133,7 +1172,10 @@ const messages = {
     "reloadApp": "रीलोड",
     "guideIntro": "नेगेटिव को सफ़ेद स्क्रीन पर रखें और **कैमरा** या **चुनें** का उपयोग करें। **C-41 नमूना** तैयार है।",
     "guideMask": "**रंगीन** नारंगी मास्क हटाता है। **नमूना** से किनारे पर टैप करें।",
-    "guidePrivacy": "**शून्य अपलोड:** सब कुछ डिवाइस पर होता है।"
+    "guidePrivacy": "**शून्य अपलोड:** सब कुछ डिवाइस पर होता है।",
+    "undo": "पूर्ववत",
+    "undone": "पुनर्स्थापित",
+    "zoomLoupe": "2× ज़ूम बदलें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1186,7 +1228,7 @@ const messages = {
     "freeze": "স্থির",
     "resume": "চালু",
     "frozen": "স্থির",
-    "pickBase": "নমুনা",
+    "pickBase": "বেস নিন",
     "save": "সংরক্ষণ",
     "shareApp": "শেয়ার করুন",
     "shareText": "নেগেটিভ লুপ — আপলোড ছাড়াই ডিভাইসেই C-41 কমলা মাস্ক সরান।",
@@ -1214,7 +1256,10 @@ const messages = {
     "reloadApp": "রিলোড",
     "guideIntro": "নেগেটিভ সাদা স্ক্রিনে রেখে **ক্যামেরা** বা **আনুন** ব্যবহার করুন।",
     "guideMask": "**রঙিন** কমলা মাস্ক সরায়। **নমুনা** দিয়ে ক্যালিব্রেট করুন।",
-    "guidePrivacy": "**শূন্য আপলোড:** সব প্রক্রিয়া আপনার ডিভাইসেই হয়।"
+    "guidePrivacy": "**শূন্য আপলোড:** সব প্রক্রিয়া আপনার ডিভাইসেই হয়।",
+    "undo": "পূর্বাবস্থা",
+    "undone": "পুনরুদ্ধার হয়েছে",
+    "zoomLoupe": "2× জুম টগল করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1267,7 +1312,7 @@ const messages = {
     "freeze": "Bekukan",
     "resume": "Lanjut",
     "frozen": "Beku",
-    "pickBase": "Sampel",
+    "pickBase": "Ambil dasar",
     "save": "Simpan",
     "shareApp": "Bagikan alat",
     "shareText": "Loupe Negatif — hapus masker oranye C-41 secara lokal tanpa unggahan.",
@@ -1295,7 +1340,10 @@ const messages = {
     "reloadApp": "Muat ulang",
     "guideIntro": "Letakkan negatif di layar putih lalu buka **Kamera** atau **Impor**. **Contoh C-41** siap pakai.",
     "guideMask": "**Warna** menghapus masker oranye otomatis. Pakai **Sampel** untuk kalibrasi tepi.",
-    "guidePrivacy": "**Tanpa unggahan:** semua proses lokal di perangkat."
+    "guidePrivacy": "**Tanpa unggahan:** semua proses lokal di perangkat.",
+    "undo": "Urungkan",
+    "undone": "Dipulihkan",
+    "zoomLoupe": "Alihkan kaca pembesar 2×"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1348,7 +1396,7 @@ const messages = {
     "freeze": "Đóng băng",
     "resume": "Tiếp tục",
     "frozen": "Đã dừng",
-    "pickBase": "Lấy mẫu",
+    "pickBase": "Chọn nền",
     "save": "Lưu",
     "shareApp": "Chia sẻ",
     "shareText": "Kính soi phim âm bản — khử nền cam C-41 ngay trên máy, không tải lên.",
@@ -1376,7 +1424,10 @@ const messages = {
     "reloadApp": "Tải lại",
     "guideIntro": "Đặt phim lên màn hình trắng và dùng **Camera** hoặc **Nhập**. Có sẵn **mẫu C-41**.",
     "guideMask": "**Màu** tự khử nền cam. Dùng **Lấy mẫu** để chạm viền phim căn chỉnh.",
-    "guidePrivacy": "**Không tải lên:** mọi xử lý diễn ra ngay trên máy bạn."
+    "guidePrivacy": "**Không tải lên:** mọi xử lý diễn ra ngay trên máy bạn.",
+    "undo": "Hoàn tác",
+    "undone": "Đã khôi phục",
+    "zoomLoupe": "Bật/tắt phóng đại 2×"
   },
   "th": {
     "name": "ไทย",
@@ -1429,7 +1480,7 @@ const messages = {
     "freeze": "แช่แข็ง",
     "resume": "ต่อ",
     "frozen": "หยุดภาพ",
-    "pickBase": "ดูดสี",
+    "pickBase": "ดูดสีฐาน",
     "save": "บันทึก",
     "shareApp": "แชร์",
     "shareText": "แว่นส่องฟิล์มเนกาทีฟ — ลบมาสก์ส้ม C-41 และกลับสีในเครื่อง ไม่อัปโหลด",
@@ -1457,7 +1508,10 @@ const messages = {
     "reloadApp": "โหลดใหม่",
     "guideIntro": "วางฟิล์มบนจอสีขาวแล้วเปิด**กล้อง**หรือ**นำเข้า** มี**ตัวอย่าง C-41** ให้ลองทันที",
     "guideMask": "**สี**จะลบมาสก์ส้มอัตโนมัติ ใช้**ดูดสี**แตะขอบฟิล์มเพื่อปรับให้แม่นยำ",
-    "guidePrivacy": "**ไม่อัปโหลด:** ประมวลผลในเครื่องทั้งหมด"
+    "guidePrivacy": "**ไม่อัปโหลด:** ประมวลผลในเครื่องทั้งหมด",
+    "undo": "เลิกทำ",
+    "undone": "กู้คืนแล้ว",
+    "zoomLoupe": "สลับแว่นขยาย 2×"
   }
 };
 

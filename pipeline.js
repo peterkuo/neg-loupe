@@ -115,9 +115,12 @@ const NegLoupePipeline = (() => {
   // Build per-channel 256-entry lookup tables for fast real-time inversion.
   // 1) Normalize transmission by film base to cancel the C-41 orange mask.
   // 2) Invert in optical density / negative transmission space.
-  // 3) Stretch per-channel auto black/white levels inside the active frame.
+  // 3) Stretch auto black/white levels inside the active frame.
+  //    When preserveBaseBalance is true (manual eyedropper), use coupled luminance
+  //    levels so per-channel stretching never cancels out the sampled base ratios.
   // 4) Apply exposure, contrast (S-curve pivot), and white balance (temp/tint).
-  function buildAutoLevels(src, w, h, base, mode) {
+  function buildAutoLevels(src, w, h, base, mode, options = {}) {
+    const preserveBaseBalance = Boolean(options && options.preserveBaseBalance);
     const { x0, y0, x1, y1 } = innerBounds(w, h);
     const step = Math.max(1, Math.floor(Math.sqrt(((x1 - x0) * (y1 - y0)) / 18000)));
     const hR = new Uint32Array(256);
@@ -137,6 +140,12 @@ const NegLoupePipeline = (() => {
           const lum = 0.299 * (src[i] / br) + 0.587 * (src[i + 1] / bg) + 0.114 * (src[i + 2] / bb);
           const inv = clampByte((1 - Math.min(1, lum)) * 255);
           hR[inv]++;
+        } else if (preserveBaseBalance) {
+          const invR = clampByte((1 - Math.min(1, src[i] / br)) * 255);
+          const invG = clampByte((1 - Math.min(1, src[i + 1] / bg)) * 255);
+          const invB = clampByte((1 - Math.min(1, src[i + 2] / bb)) * 255);
+          const invLum = clampByte(Math.round(0.299 * invR + 0.587 * invG + 0.114 * invB));
+          hR[invLum]++;
         } else {
           const invR = clampByte((1 - Math.min(1, src[i] / br)) * 255);
           const invG = clampByte((1 - Math.min(1, src[i + 1] / bg)) * 255);
@@ -156,9 +165,9 @@ const NegLoupePipeline = (() => {
       };
     }
 
-    if (mode === 'bw') {
+    if (mode === 'bw' || preserveBaseBalance) {
       const lo = percentileFromHist(hR, count, 0.012);
-      const hi = Math.max(lo + 16, percentileFromHist(hR, count, 0.988));
+      const hi = Math.max(lo + 18, percentileFromHist(hR, count, 0.988));
       return { lo: [lo, lo, lo], hi: [hi, hi, hi] };
     }
 
@@ -173,6 +182,25 @@ const NegLoupePipeline = (() => {
       lo: [loR, loG, loB],
       hi: [hiR, hiG, hiB]
     };
+  }
+
+  // Exponential moving average helpers to prevent flicker during live camera auto-levels.
+  function blendBase(prev, next, alpha = 0.28) {
+    if (!prev || prev.length !== 3) return [...next];
+    const a = clamp(alpha, 0.05, 1);
+    return [
+      clamp(Math.round(prev[0] + (next[0] - prev[0]) * a), 24, 255),
+      clamp(Math.round(prev[1] + (next[1] - prev[1]) * a), 24, 255),
+      clamp(Math.round(prev[2] + (next[2] - prev[2]) * a), 24, 255)
+    ];
+  }
+
+  function blendLevels(prev, next, alpha = 0.28) {
+    if (!prev || !prev.lo || !prev.hi) return next;
+    const a = clamp(alpha, 0.05, 1);
+    const lo = [0, 1, 2].map(i => clamp(Math.round(prev.lo[i] + (next.lo[i] - prev.lo[i]) * a), 0, 237));
+    const hi = [0, 1, 2].map(i => clamp(Math.round(prev.hi[i] + (next.hi[i] - prev.hi[i]) * a), lo[i] + 18, 255));
+    return { lo, hi };
   }
 
   function applyTone(val, expMul, contrastFactor, gamma) {
@@ -241,8 +269,9 @@ const NegLoupePipeline = (() => {
     }
 
     const base = params.base || detectFilmBase(inPx, w, h, mode);
-    const levels = params.levels || buildAutoLevels(inPx, w, h, base, mode);
-    const [lutR, lutG, lutB] = buildLuts(base, levels, params);
+    const levels = params.levels || buildAutoLevels(inPx, w, h, base, mode, {
+      preserveBaseBalance: Boolean(params.preserveBaseBalance)
+    });
     const len = inPx.length;
 
     if (mode === 'bw') {
@@ -271,6 +300,8 @@ const NegLoupePipeline = (() => {
       }
       return { base, levels };
     }
+
+    const [lutR, lutG, lutB] = buildLuts(base, levels, params);
 
     // Color C-41 fast LUT pass with gentle saturation preservation.
     const sat = 1.06;
@@ -508,6 +539,8 @@ const NegLoupePipeline = (() => {
     detectFilmBase,
     sampleBaseAt,
     buildAutoLevels,
+    blendBase,
+    blendLevels,
     buildLuts,
     processImageData,
     generateSampleNegativePixels

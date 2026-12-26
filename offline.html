@@ -201,6 +201,18 @@ button:active {
   object-fit: contain;
   user-select: none;
   -webkit-user-select: none;
+  transform-origin: center center;
+  transition: transform 140ms ease-out;
+}
+
+.stage.zoomed #loupe {
+  cursor: grab;
+  touch-action: none;
+}
+
+.stage.zoomed.panning #loupe {
+  cursor: grabbing;
+  transition: none;
 }
 
 .stage.picking #loupe {
@@ -245,19 +257,39 @@ button:active {
 }
 
 .toast {
-  position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(100% - 24px);
-  padding: 7px 14px;
+  position: fixed;
+  inset: auto 0 max(16px, env(safe-area-inset-bottom, 0px)) 0;
+  margin: 0 auto;
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  padding: 8px 14px;
   border-radius: 999px;
-  background: rgba(20, 21, 20, 0.92);
+  background: rgba(20, 21, 20, 0.96);
   border: 1px solid var(--line);
   color: var(--ink);
   font-size: 0.84rem;
-  pointer-events: none;
-  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+  z-index: 9999;
+}
+
+.toast-undo {
+  min-width: auto;
+  min-height: 32px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.toast-undo:hover {
+  background: rgba(212, 148, 76, 0.16);
 }
 
 .notice {
@@ -304,8 +336,15 @@ button:active {
   color: var(--ink-soft);
 }
 
+.meta-left, .meta-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .meta-chip {
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -318,16 +357,45 @@ button:active {
   color: var(--accent);
 }
 
+.zoom-chip {
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.zoom-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface-2);
+}
+
 .base-chip {
-  min-height: 36px;
+  min-height: var(--tap-min);
   min-width: auto;
-  padding: 3px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
   font-size: 0.78rem;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   color: var(--ink);
+}
+
+.base-chip.is-manual {
+  border-color: var(--accent);
+}
+
+.base-reset-icon {
+  color: var(--ink-soft);
+  flex-shrink: 0;
+}
+
+.base-chip.is-manual .base-reset-icon {
+  color: var(--accent);
 }
 
 .base-swatch {
@@ -426,6 +494,15 @@ button:active {
   gap: 3px;
   font-size: 0.82rem;
   color: var(--ink-soft);
+  transition: opacity 120ms ease;
+}
+
+.slider-item.is-disabled {
+  opacity: 0.38;
+}
+
+.slider-item.is-disabled input[type="range"] {
+  cursor: not-allowed;
 }
 
 .slider-head {
@@ -451,15 +528,15 @@ input[type="range"] {
 
 .utility-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 
 .mini-btn {
   min-width: 0;
   min-height: 44px;
-  padding: 4px 6px;
-  font-size: 0.78rem;
+  padding: 4px 8px;
+  font-size: 0.8rem;
   line-height: 1.2;
   overflow-wrap: anywhere;
   background: var(--bg);
@@ -477,7 +554,7 @@ input[type="range"] {
   align-items: stretch;
 }
 
-.act-btn, .shutter-btn {
+.act-btn {
   min-width: 0;
   min-height: 58px;
   padding: 6px 4px;
@@ -498,21 +575,26 @@ input[type="range"] {
   background: var(--surface-2);
 }
 
-.shutter-btn {
+.act-btn.is-primary {
   background: var(--accent);
   color: var(--accent-ink);
   border-color: var(--accent);
   font-weight: 650;
 }
 
-.shutter-btn:hover {
+.act-btn.is-primary:hover {
   background: #e0a15a;
 }
 
-.shutter-btn[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--accent-ink);
-  border-color: var(--ink);
+.act-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.act-btn:disabled:hover,
+.act-btn:disabled:active {
+  background: var(--surface);
+  filter: none;
 }
 
 /* Desktop side-by-side darkroom bench */
@@ -547,11 +629,11 @@ input[type="range"] {
     order: 2;
   }
 
-  .shutter-btn {
+  #saveBtn {
     grid-column: 1 / -1;
     flex-direction: row;
-    min-height: 50px;
-    font-size: 0.92rem;
+    min-height: 48px;
+    font-size: 0.9rem;
     gap: 8px;
   }
 }
@@ -714,7 +796,7 @@ pre {
 
 @media (max-width: 390px) {
   .brand strong { font-size: 0.94rem; }
-  .act-btn, .shutter-btn { font-size: 0.7rem; }
+  .act-btn { font-size: 0.7rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -752,7 +834,6 @@ pre {
             <span class="corner br"></span>
           </div>
           <div id="pickBanner" class="pick-banner" hidden data-text="pickHint">Tap an unexposed orange border to sample the film base</div>
-          <div id="stageToast" class="toast" role="status" aria-live="polite" hidden></div>
           <div id="statusNotice" class="notice" role="status" hidden></div>
           <div id="errorBox" class="error-box" role="alert" hidden>
             <p id="errorText" data-text="runtimeError">Something went wrong.</p>
@@ -761,12 +842,21 @@ pre {
         </div>
 
         <div class="meta-strip">
-          <span id="sourceBadge" class="meta-chip" data-text="sourceSampleColor">Sample C-41</span>
-          <button id="baseChip" type="button" class="base-chip" title="Film base RGB">
-            <span id="baseSwatch" class="base-swatch" aria-hidden="true"></span>
-            <span id="baseText" class="mono" dir="ltr">234 · 144 · 82</span>
-          </button>
-          <span id="freezeBadge" class="meta-chip state-frozen" hidden data-text="frozen">Frozen</span>
+          <div class="meta-left">
+            <span id="sourceBadge" class="meta-chip" data-text="sourceSampleColor">Sample C-41</span>
+            <span id="freezeBadge" class="meta-chip state-frozen" hidden data-text="frozen">Frozen</span>
+          </div>
+          <div class="meta-right">
+            <button id="zoomBtn" type="button" class="zoom-chip mono" aria-pressed="false" title="Toggle 2x loupe zoom">1×</button>
+            <button id="baseChip" type="button" class="base-chip" title="Tap to re-detect film base automatically">
+              <span id="baseSwatch" class="base-swatch" aria-hidden="true"></span>
+              <span id="baseText" class="mono" dir="ltr">234 · 144 · 82</span>
+              <svg class="base-reset-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -810,9 +900,7 @@ pre {
           </div>
 
           <div class="utility-row">
-            <button id="sampleColorBtn" type="button" class="mini-btn" data-text="sampleColor">C-41 sample</button>
-            <button id="sampleBwBtn" type="button" class="mini-btn" data-text="sampleBw">B&amp;W sample</button>
-            <button id="autoBaseBtn" type="button" class="mini-btn" data-text="autoBase">Auto base</button>
+            <button id="sampleBtn" type="button" class="mini-btn" data-text="sampleBw">B&amp;W sample</button>
             <button id="rotateBtn" type="button" class="mini-btn" data-text="rotate">Rotate 90°</button>
             <button id="flipBtn" type="button" class="mini-btn" aria-pressed="false" data-text="flip">Flip H</button>
             <button id="resetAdjustBtn" type="button" class="mini-btn" data-text="resetTone">Reset</button>
@@ -820,7 +908,7 @@ pre {
         </div>
 
         <div class="action-bar">
-          <button id="cameraBtn" type="button" class="act-btn" aria-pressed="false">
+          <button id="cameraBtn" type="button" class="act-btn is-primary" aria-pressed="false">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 8h3l2-3h6l2 3h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/>
               <circle cx="12" cy="14" r="3.5"/>
@@ -838,7 +926,7 @@ pre {
           </button>
           <input id="fileInput" type="file" accept="image/*" hidden>
 
-          <button id="freezeBtn" type="button" class="shutter-btn" aria-pressed="false">
+          <button id="freezeBtn" type="button" class="act-btn" aria-pressed="false" disabled>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="8"/>
               <circle cx="12" cy="12" r="3"/>
@@ -851,7 +939,7 @@ pre {
               <path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
               <circle cx="12" cy="12" r="5"/>
             </svg>
-            <span data-text="pickBase">Sample</span>
+            <span data-text="pickBase">Pick base</span>
           </button>
 
           <button id="saveBtn" type="button" class="act-btn">
@@ -918,8 +1006,12 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
+  <div id="stageToast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -976,7 +1068,7 @@ const messages = {
     "freeze": "Freeze",
     "resume": "Resume",
     "frozen": "Frozen",
-    "pickBase": "Sample",
+    "pickBase": "Pick base",
     "save": "Save",
     "shareApp": "Share this tool",
     "shareText": "Negative Loupe — invert C-41 color and B&W film negatives locally with zero uploads.",
@@ -1003,8 +1095,11 @@ const messages = {
     "runtimeError": "Something went wrong while rendering.",
     "reloadApp": "Reload",
     "guideIntro": "Place your negative strip on a white screen or lightbox and aim the **Camera**, or press **Import** to load a photo. A built-in **C-41 sample** opens right away so you can test inversion immediately.",
-    "guideMask": "Choose **Color** to strip the orange film base automatically, or tap **Sample** and touch an unexposed border edge to calibrate a specific film stock. Use **B&W** for silver negatives, **Raw** to compare the original strip, **Freeze** to inspect, and **Save** to export PNG.",
-    "guidePrivacy": "**Zero uploads:** every pixel inversion, color adjustment, and PNG export runs strictly on your device. Live camera requires **HTTPS** and works completely offline after caching."
+    "guideMask": "Choose **Color** to strip the orange film base automatically, or tap **Pick base** and touch an unexposed border edge to calibrate a specific film stock. Use **B&W** for silver negatives, **Raw** to compare the original strip, **Freeze** to inspect, and **Save** to export PNG.",
+    "guidePrivacy": "**Zero uploads:** every pixel inversion, color adjustment, and PNG export runs strictly on your device. Live camera requires **HTTPS** and works completely offline after caching.",
+    "undo": "Undo",
+    "undone": "Restored",
+    "zoomLoupe": "Toggle 2× loupe zoom"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1057,7 +1152,7 @@ const messages = {
     "freeze": "定格",
     "resume": "繼續",
     "frozen": "已定格",
-    "pickBase": "取樣",
+    "pickBase": "取片基",
     "save": "存圖",
     "shareApp": "分享這個工具",
     "shareText": "底片正像觀片鏡 — 離線去除彩色負片橘色遮罩並即時反轉成正片，零上傳隱私安心。",
@@ -1085,7 +1180,10 @@ const messages = {
     "reloadApp": "重新載入",
     "guideIntro": "將底片放在白螢幕或觀片燈箱上，按下**鏡頭**對準即可即時檢視，或按**匯入**載入照片。打開時已內建**彩負範例**，沒有底片也能立刻體驗反轉效果。",
     "guideMask": "切換**彩負**會自動去除橘色片基遮罩；若不同底片色偏明顯，按**取樣**後輕點片邊未曝光處即可精準校正。另提供**黑白**銀鹽模式、**原片**對照、**定格**細看與本機**存圖**。",
-    "guidePrivacy": "**零上傳隱私：**所有像素反轉、白平衡與 PNG 輸出都在你的裝置本機完成。即時鏡頭需透過 **HTTPS** 開啟；快取後即可 100% 離線使用。"
+    "guidePrivacy": "**零上傳隱私：**所有像素反轉、白平衡與 PNG 輸出都在你的裝置本機完成。即時鏡頭需透過 **HTTPS** 開啟；快取後即可 100% 離線使用。",
+    "undo": "復原",
+    "undone": "已復原",
+    "zoomLoupe": "切換 2× 放大檢視"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1138,7 +1236,7 @@ const messages = {
     "freeze": "定格",
     "resume": "继续",
     "frozen": "已定格",
-    "pickBase": "取样",
+    "pickBase": "取片基",
     "save": "存图",
     "shareApp": "分享此工具",
     "shareText": "底片正像观片镜 — 离线去除彩色负片橘色遮罩并实时反转为正片，零上传更安心。",
@@ -1166,7 +1264,10 @@ const messages = {
     "reloadApp": "重新加载",
     "guideIntro": "将底片放在白屏或观片灯箱上，按下**镜头**对准即可实时查看，或按**导入**载入照片。打开时已内置**彩负示例**，无需底片即可体验反转效果。",
     "guideMask": "选择**彩负**会自动去除橘色片基遮罩；如需针对不同底片校准，点按**取样**再点击未曝光片边。另支持**黑白**、**原片**对比、**定格**与本地**存图**。",
-    "guidePrivacy": "**零上传隐私：**所有像素反转与 PNG 导出均在本地完成。实时镜头需要 **HTTPS**；缓存后即可完全离线使用。"
+    "guidePrivacy": "**零上传隐私：**所有像素反转与 PNG 导出均在本地完成。实时镜头需要 **HTTPS**；缓存后即可完全离线使用。",
+    "undo": "撤销",
+    "undone": "已撤销",
+    "zoomLoupe": "切换 2× 放大查看"
   },
   "ja": {
     "name": "日本語",
@@ -1219,7 +1320,7 @@ const messages = {
     "freeze": "停止",
     "resume": "再開",
     "frozen": "停止中",
-    "pickBase": "採取",
+    "pickBase": "ベース採取",
     "save": "保存",
     "shareApp": "このツールを共有",
     "shareText": "ネガルーペ — C-41 のオレンジマスクを端末内で除去し、カラー／白黒ネガをリアルタイム反転。",
@@ -1247,7 +1348,10 @@ const messages = {
     "reloadApp": "再読み込み",
     "guideIntro": "ネガを白い画面やライトボックスに置き、**カメラ**で向けるか**読込**で写真を選びます。**C-41 見本**を内蔵しており、すぐに反転を試せます。",
     "guideMask": "**カラー**はオレンジマスクを自動除去します。フィルムごとに合わせるには**採取**を押して未露光の縁をタップ。**白黒**、**原版**比較、**停止**、**保存**にも対応。",
-    "guidePrivacy": "**送信なし：**反転と PNG 出力はすべて端末内で完結します。カメラ利用には **HTTPS** が必要で、キャッシュ後はオフライン動作します。"
+    "guidePrivacy": "**送信なし：**反転と PNG 出力はすべて端末内で完結します。カメラ利用には **HTTPS** が必要で、キャッシュ後はオフライン動作します。",
+    "undo": "元に戻す",
+    "undone": "元に戻しました",
+    "zoomLoupe": "2× ルーペ切替"
   },
   "ko": {
     "name": "한국어",
@@ -1300,7 +1404,7 @@ const messages = {
     "freeze": "정지",
     "resume": "재개",
     "frozen": "정지됨",
-    "pickBase": "추출",
+    "pickBase": "베이스 추출",
     "save": "저장",
     "shareApp": "이 도구 공유",
     "shareText": "네거티브 루페 — 업로드 없이 기기 내에서 컬러/흑백 필름 네거티브를 실시간 반전합니다.",
@@ -1328,7 +1432,10 @@ const messages = {
     "reloadApp": "새로 고침",
     "guideIntro": "필름을 흰 화면이나 라이트박스 위에 두고 **카메라**로 비추거나 **불러오기**로 사진을 여세요. 내장 **C-41 샘플**로 바로 반전을 시험할 수 있습니다.",
     "guideMask": "**컬러** 모드는 주황색 마스크를 자동 제거합니다. **추출**을 눌러 미노광 테두리를 찍으면 더 정확합니다. **흑백**, **원본** 비교, **정지**, **저장**을 지원합니다.",
-    "guidePrivacy": "**업로드 없음:** 모든 반전과 PNG 저장은 기기에서만 처리됩니다. 카메라는 **HTTPS**가 필요하며 캐시 후 오프라인으로 동작합니다."
+    "guidePrivacy": "**업로드 없음:** 모든 반전과 PNG 저장은 기기에서만 처리됩니다. 카메라는 **HTTPS**가 필요하며 캐시 후 오프라인으로 동작합니다.",
+    "undo": "실행 취소",
+    "undone": "복원됨",
+    "zoomLoupe": "2× 확대 전환"
   },
   "es": {
     "name": "Español",
@@ -1381,7 +1488,7 @@ const messages = {
     "freeze": "Fijar",
     "resume": "Seguir",
     "frozen": "Fijado",
-    "pickBase": "Muestra",
+    "pickBase": "Elegir base",
     "save": "Guardar",
     "shareApp": "Compartir herramienta",
     "shareText": "Lupa de Negativos: elimina la máscara naranja C-41 e invierte negativos en local sin subidas.",
@@ -1409,7 +1516,10 @@ const messages = {
     "reloadApp": "Recargar",
     "guideIntro": "Coloca el negativo sobre una pantalla blanca o mesa de luz y usa la **Cámara**, o pulsa **Importar**. Incluye una **muestra C-41** lista al instante.",
     "guideMask": "**Color** elimina la máscara naranja automáticamente. Pulsa **Muestra** y toca el borde sin exponer para calibrar. También ofrece **B/N**, **Orig.**, **Fijar** y **Guardar**.",
-    "guidePrivacy": "**Sin subidas:** todo se procesa en tu dispositivo. La cámara requiere **HTTPS** y la herramienta funciona sin conexión."
+    "guidePrivacy": "**Sin subidas:** todo se procesa en tu dispositivo. La cámara requiere **HTTPS** y la herramienta funciona sin conexión.",
+    "undo": "Deshacer",
+    "undone": "Restaurado",
+    "zoomLoupe": "Alternar lupa 2×"
   },
   "pt": {
     "name": "Português",
@@ -1462,7 +1572,7 @@ const messages = {
     "freeze": "Pausar",
     "resume": "Retomar",
     "frozen": "Pausado",
-    "pickBase": "Base",
+    "pickBase": "Captar base",
     "save": "Salvar",
     "shareApp": "Compartilhar",
     "shareText": "Lupa de Negativos — remova a máscara laranja C-41 e inverta negativos localmente sem envios.",
@@ -1490,7 +1600,10 @@ const messages = {
     "reloadApp": "Recarregar",
     "guideIntro": "Coloque o negativo sobre uma tela branca ou mesa de luz e aponte a **Câmera**, ou toque em **Importar**. Uma **amostra C-41** já abre pronta.",
     "guideMask": "**Cor** remove a máscara laranja automaticamente. Toque em **Base** e selecione a borda para calibrar. Inclui **P&B**, **Orig.**, **Pausar** e **Salvar**.",
-    "guidePrivacy": "**Zero envios:** todo o processamento é local. A câmera exige **HTTPS** e o app funciona offline."
+    "guidePrivacy": "**Zero envios:** todo o processamento é local. A câmera exige **HTTPS** e o app funciona offline.",
+    "undo": "Desfazer",
+    "undone": "Restaurado",
+    "zoomLoupe": "Alternar lupa 2×"
   },
   "fr": {
     "name": "Français",
@@ -1543,7 +1656,7 @@ const messages = {
     "freeze": "Figer",
     "resume": "Reprendre",
     "frozen": "Figé",
-    "pickBase": "Base",
+    "pickBase": "Pipette",
     "save": "Enreg.",
     "shareApp": "Partager l’outil",
     "shareText": "Loupe Négatif — retirez le masque orange C-41 et inversez vos négatifs localement.",
@@ -1571,7 +1684,10 @@ const messages = {
     "reloadApp": "Recharger",
     "guideIntro": "Posez le négatif sur un écran blanc ou une table lumineuse et ouvrez la **Caméra**, ou touchez **Importer**. Un **exemple C-41** est inclus.",
     "guideMask": "**Couleur** retire le masque orange. Touchez **Base** puis un bord non exposé pour calibrer. Modes **N&B**, **Brut**, **Figer** et **Enreg.**.",
-    "guidePrivacy": "**Aucun envoi :** tout reste sur votre appareil. La caméra demande **HTTPS** et l’app marche hors ligne."
+    "guidePrivacy": "**Aucun envoi :** tout reste sur votre appareil. La caméra demande **HTTPS** et l’app marche hors ligne.",
+    "undo": "Annuler",
+    "undone": "Rétabli",
+    "zoomLoupe": "Activer loupe 2×"
   },
   "de": {
     "name": "Deutsch",
@@ -1624,7 +1740,7 @@ const messages = {
     "freeze": "Stopp",
     "resume": "Weiter",
     "frozen": "Fixiert",
-    "pickBase": "Basis",
+    "pickBase": "Basis wählen",
     "save": "Speichern",
     "shareApp": "Tool teilen",
     "shareText": "Negativlupe — C-41-Orangemaske lokal entfernen und Filmnegative sofort umkehren.",
@@ -1652,7 +1768,10 @@ const messages = {
     "reloadApp": "Neu laden",
     "guideIntro": "Lege das Negativ auf einen weißen Bildschirm oder Leuchttisch und nutze **Kamera** oder **Import**. Eine **C-41 Probe** ist direkt bereit.",
     "guideMask": "**Farbe** entfernt die Orangemaske automatisch. Mit **Basis** den Rand antippen zum Kalibrieren. Dazu **S/W**, **Roh**, **Stopp** und **Speichern**.",
-    "guidePrivacy": "**Kein Upload:** alles läuft lokal im Gerät. Die Kamera benötigt **HTTPS**; danach voll offline nutzbar."
+    "guidePrivacy": "**Kein Upload:** alles läuft lokal im Gerät. Die Kamera benötigt **HTTPS**; danach voll offline nutzbar.",
+    "undo": "Rückgängig",
+    "undone": "Wiederhergestellt",
+    "zoomLoupe": "2× Lupe umschalten"
   },
   "it": {
     "name": "Italiano",
@@ -1705,7 +1824,7 @@ const messages = {
     "freeze": "Blocca",
     "resume": "Riprendi",
     "frozen": "Bloccato",
-    "pickBase": "Base",
+    "pickBase": "Preleva base",
     "save": "Salva",
     "shareApp": "Condividi",
     "shareText": "Lente Negativi — rimuovi la maschera arancione C-41 in locale senza caricamenti.",
@@ -1733,7 +1852,10 @@ const messages = {
     "reloadApp": "Ricarica",
     "guideIntro": "Appoggia il negativo su uno schermo bianco e usa **Camera** o **Importa**. Un **campione C-41** è già pronto.",
     "guideMask": "**Colore** rimuove la maschera arancione. Tocca **Base** sul bordo per calibrare. Include **B/N**, **Orig.**, **Blocca** e **Salva**.",
-    "guidePrivacy": "**Nessun upload:** tutto avviene in locale. Serve **HTTPS** per la fotocamera; offline dopo la cache."
+    "guidePrivacy": "**Nessun upload:** tutto avviene in locale. Serve **HTTPS** per la fotocamera; offline dopo la cache.",
+    "undo": "Annulla",
+    "undone": "Ripristinato",
+    "zoomLoupe": "Attiva lente 2×"
   },
   "ru": {
     "name": "Русский",
@@ -1786,7 +1908,7 @@ const messages = {
     "freeze": "Стоп",
     "resume": "Пуск",
     "frozen": "Стоп-кадр",
-    "pickBase": "База",
+    "pickBase": "Взять базу",
     "save": "Сохранить",
     "shareApp": "Поделиться",
     "shareText": "Негативная лупа — локальное удаление оранжевой маски C-41 и инверсия плёнки без загрузок.",
@@ -1814,7 +1936,10 @@ const messages = {
     "reloadApp": "Обновить",
     "guideIntro": "Положите плёнку на белый экран и откройте **Камеру** или **Импорт**. Встроен **образец C-41**.",
     "guideMask": "**Цвет** убирает оранжевую маску. Нажмите **База** и выберите край для калибровки. Есть **Ч/Б**, **Сырой**, **Стоп** и **Сохранить**.",
-    "guidePrivacy": "**Без загрузок:** всё обрабатывается локально. Для камеры нужен **HTTPS**."
+    "guidePrivacy": "**Без загрузок:** всё обрабатывается локально. Для камеры нужен **HTTPS**.",
+    "undo": "Отменить",
+    "undone": "Восстановлено",
+    "zoomLoupe": "Лупа 2×"
   },
   "tr": {
     "name": "Türkçe",
@@ -1867,7 +1992,7 @@ const messages = {
     "freeze": "Dondur",
     "resume": "Sürdür",
     "frozen": "Donuk",
-    "pickBase": "Örnek",
+    "pickBase": "Taban seç",
     "save": "Kaydet",
     "shareApp": "Paylaş",
     "shareText": "Negatif Büyüteç — C-41 turuncu maskesini yükleme olmadan yerel olarak kaldırın.",
@@ -1895,7 +2020,10 @@ const messages = {
     "reloadApp": "Yenile",
     "guideIntro": "Negatifi beyaz ekrana koyun ve **Kamera** ile bakın veya **Al** ile fotoğraf açın. Dahili **C-41 örnek** hazırdır.",
     "guideMask": "**Renkli** turuncu maskeyi kaldırır. **Örnek** ile kenardan kalibre edin. **S/B**, **Ham**, **Dondur** ve **Kaydet** desteklenir.",
-    "guidePrivacy": "**Yükleme yok:** her şey cihazınızda işlenir. Kamera için **HTTPS** gerekir."
+    "guidePrivacy": "**Yükleme yok:** her şey cihazınızda işlenir. Kamera için **HTTPS** gerekir.",
+    "undo": "Geri al",
+    "undone": "Geri alındı",
+    "zoomLoupe": "2× büyüteci aç/kapat"
   },
   "ar": {
     "name": "العربية",
@@ -1948,7 +2076,7 @@ const messages = {
     "freeze": "تجميد",
     "resume": "متابعة",
     "frozen": "مجمّد",
-    "pickBase": "عيّنة",
+    "pickBase": "التقاط الأساس",
     "save": "حفظ",
     "shareApp": "مشاركة الأداة",
     "shareText": "مكبّر النيجاتيف — إزالة القناع البرتقالي C-41 وعكس الأفلام محليًا دون رفع.",
@@ -1976,7 +2104,10 @@ const messages = {
     "reloadApp": "إعادة تحميل",
     "guideIntro": "ضع الفيلم على شاشة بيضاء واستخدم **الكاميرا** أو **استيراد**. تتوفر **عينة C-41** فورًا.",
     "guideMask": "يزيل وضع **ملوّن** القناع البرتقالي تلقائيًا. اختر **عيّنة** والمس الحافة للمعايرة.",
-    "guidePrivacy": "**دون رفع:** كل المعالجة تتم محليًا. تتطلب الكاميرا **HTTPS**."
+    "guidePrivacy": "**دون رفع:** كل المعالجة تتم محليًا. تتطلب الكاميرا **HTTPS**.",
+    "undo": "تراجع",
+    "undone": "تم الاسترجاع",
+    "zoomLoupe": "تبديل التكبير 2×"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2029,7 +2160,7 @@ const messages = {
     "freeze": "रोकें",
     "resume": "जारी",
     "frozen": "स्थिर",
-    "pickBase": "नमूना",
+    "pickBase": "बेस चुनें",
     "save": "सहेजें",
     "shareApp": "टूल साझा करें",
     "shareText": "नेगेटिव लूप — बिना अपलोड के स्थानीय रूप से C-41 नारंगी मास्क हटाएँ।",
@@ -2057,7 +2188,10 @@ const messages = {
     "reloadApp": "रीलोड",
     "guideIntro": "नेगेटिव को सफ़ेद स्क्रीन पर रखें और **कैमरा** या **चुनें** का उपयोग करें। **C-41 नमूना** तैयार है।",
     "guideMask": "**रंगीन** नारंगी मास्क हटाता है। **नमूना** से किनारे पर टैप करें।",
-    "guidePrivacy": "**शून्य अपलोड:** सब कुछ डिवाइस पर होता है।"
+    "guidePrivacy": "**शून्य अपलोड:** सब कुछ डिवाइस पर होता है।",
+    "undo": "पूर्ववत",
+    "undone": "पुनर्स्थापित",
+    "zoomLoupe": "2× ज़ूम बदलें"
   },
   "bn": {
     "name": "বাংলা",
@@ -2110,7 +2244,7 @@ const messages = {
     "freeze": "স্থির",
     "resume": "চালু",
     "frozen": "স্থির",
-    "pickBase": "নমুনা",
+    "pickBase": "বেস নিন",
     "save": "সংরক্ষণ",
     "shareApp": "শেয়ার করুন",
     "shareText": "নেগেটিভ লুপ — আপলোড ছাড়াই ডিভাইসেই C-41 কমলা মাস্ক সরান।",
@@ -2138,7 +2272,10 @@ const messages = {
     "reloadApp": "রিলোড",
     "guideIntro": "নেগেটিভ সাদা স্ক্রিনে রেখে **ক্যামেরা** বা **আনুন** ব্যবহার করুন।",
     "guideMask": "**রঙিন** কমলা মাস্ক সরায়। **নমুনা** দিয়ে ক্যালিব্রেট করুন।",
-    "guidePrivacy": "**শূন্য আপলোড:** সব প্রক্রিয়া আপনার ডিভাইসেই হয়।"
+    "guidePrivacy": "**শূন্য আপলোড:** সব প্রক্রিয়া আপনার ডিভাইসেই হয়।",
+    "undo": "পূর্বাবস্থা",
+    "undone": "পুনরুদ্ধার হয়েছে",
+    "zoomLoupe": "2× জুম টগল করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2191,7 +2328,7 @@ const messages = {
     "freeze": "Bekukan",
     "resume": "Lanjut",
     "frozen": "Beku",
-    "pickBase": "Sampel",
+    "pickBase": "Ambil dasar",
     "save": "Simpan",
     "shareApp": "Bagikan alat",
     "shareText": "Loupe Negatif — hapus masker oranye C-41 secara lokal tanpa unggahan.",
@@ -2219,7 +2356,10 @@ const messages = {
     "reloadApp": "Muat ulang",
     "guideIntro": "Letakkan negatif di layar putih lalu buka **Kamera** atau **Impor**. **Contoh C-41** siap pakai.",
     "guideMask": "**Warna** menghapus masker oranye otomatis. Pakai **Sampel** untuk kalibrasi tepi.",
-    "guidePrivacy": "**Tanpa unggahan:** semua proses lokal di perangkat."
+    "guidePrivacy": "**Tanpa unggahan:** semua proses lokal di perangkat.",
+    "undo": "Urungkan",
+    "undone": "Dipulihkan",
+    "zoomLoupe": "Alihkan kaca pembesar 2×"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2272,7 +2412,7 @@ const messages = {
     "freeze": "Đóng băng",
     "resume": "Tiếp tục",
     "frozen": "Đã dừng",
-    "pickBase": "Lấy mẫu",
+    "pickBase": "Chọn nền",
     "save": "Lưu",
     "shareApp": "Chia sẻ",
     "shareText": "Kính soi phim âm bản — khử nền cam C-41 ngay trên máy, không tải lên.",
@@ -2300,7 +2440,10 @@ const messages = {
     "reloadApp": "Tải lại",
     "guideIntro": "Đặt phim lên màn hình trắng và dùng **Camera** hoặc **Nhập**. Có sẵn **mẫu C-41**.",
     "guideMask": "**Màu** tự khử nền cam. Dùng **Lấy mẫu** để chạm viền phim căn chỉnh.",
-    "guidePrivacy": "**Không tải lên:** mọi xử lý diễn ra ngay trên máy bạn."
+    "guidePrivacy": "**Không tải lên:** mọi xử lý diễn ra ngay trên máy bạn.",
+    "undo": "Hoàn tác",
+    "undone": "Đã khôi phục",
+    "zoomLoupe": "Bật/tắt phóng đại 2×"
   },
   "th": {
     "name": "ไทย",
@@ -2353,7 +2496,7 @@ const messages = {
     "freeze": "แช่แข็ง",
     "resume": "ต่อ",
     "frozen": "หยุดภาพ",
-    "pickBase": "ดูดสี",
+    "pickBase": "ดูดสีฐาน",
     "save": "บันทึก",
     "shareApp": "แชร์",
     "shareText": "แว่นส่องฟิล์มเนกาทีฟ — ลบมาสก์ส้ม C-41 และกลับสีในเครื่อง ไม่อัปโหลด",
@@ -2381,7 +2524,10 @@ const messages = {
     "reloadApp": "โหลดใหม่",
     "guideIntro": "วางฟิล์มบนจอสีขาวแล้วเปิด**กล้อง**หรือ**นำเข้า** มี**ตัวอย่าง C-41** ให้ลองทันที",
     "guideMask": "**สี**จะลบมาสก์ส้มอัตโนมัติ ใช้**ดูดสี**แตะขอบฟิล์มเพื่อปรับให้แม่นยำ",
-    "guidePrivacy": "**ไม่อัปโหลด:** ประมวลผลในเครื่องทั้งหมด"
+    "guidePrivacy": "**ไม่อัปโหลด:** ประมวลผลในเครื่องทั้งหมด",
+    "undo": "เลิกทำ",
+    "undone": "กู้คืนแล้ว",
+    "zoomLoupe": "สลับแว่นขยาย 2×"
   }
 };
 
@@ -2521,9 +2667,12 @@ const NegLoupePipeline = (() => {
   // Build per-channel 256-entry lookup tables for fast real-time inversion.
   // 1) Normalize transmission by film base to cancel the C-41 orange mask.
   // 2) Invert in optical density / negative transmission space.
-  // 3) Stretch per-channel auto black/white levels inside the active frame.
+  // 3) Stretch auto black/white levels inside the active frame.
+  //    When preserveBaseBalance is true (manual eyedropper), use coupled luminance
+  //    levels so per-channel stretching never cancels out the sampled base ratios.
   // 4) Apply exposure, contrast (S-curve pivot), and white balance (temp/tint).
-  function buildAutoLevels(src, w, h, base, mode) {
+  function buildAutoLevels(src, w, h, base, mode, options = {}) {
+    const preserveBaseBalance = Boolean(options && options.preserveBaseBalance);
     const { x0, y0, x1, y1 } = innerBounds(w, h);
     const step = Math.max(1, Math.floor(Math.sqrt(((x1 - x0) * (y1 - y0)) / 18000)));
     const hR = new Uint32Array(256);
@@ -2543,6 +2692,12 @@ const NegLoupePipeline = (() => {
           const lum = 0.299 * (src[i] / br) + 0.587 * (src[i + 1] / bg) + 0.114 * (src[i + 2] / bb);
           const inv = clampByte((1 - Math.min(1, lum)) * 255);
           hR[inv]++;
+        } else if (preserveBaseBalance) {
+          const invR = clampByte((1 - Math.min(1, src[i] / br)) * 255);
+          const invG = clampByte((1 - Math.min(1, src[i + 1] / bg)) * 255);
+          const invB = clampByte((1 - Math.min(1, src[i + 2] / bb)) * 255);
+          const invLum = clampByte(Math.round(0.299 * invR + 0.587 * invG + 0.114 * invB));
+          hR[invLum]++;
         } else {
           const invR = clampByte((1 - Math.min(1, src[i] / br)) * 255);
           const invG = clampByte((1 - Math.min(1, src[i + 1] / bg)) * 255);
@@ -2562,9 +2717,9 @@ const NegLoupePipeline = (() => {
       };
     }
 
-    if (mode === 'bw') {
+    if (mode === 'bw' || preserveBaseBalance) {
       const lo = percentileFromHist(hR, count, 0.012);
-      const hi = Math.max(lo + 16, percentileFromHist(hR, count, 0.988));
+      const hi = Math.max(lo + 18, percentileFromHist(hR, count, 0.988));
       return { lo: [lo, lo, lo], hi: [hi, hi, hi] };
     }
 
@@ -2579,6 +2734,25 @@ const NegLoupePipeline = (() => {
       lo: [loR, loG, loB],
       hi: [hiR, hiG, hiB]
     };
+  }
+
+  // Exponential moving average helpers to prevent flicker during live camera auto-levels.
+  function blendBase(prev, next, alpha = 0.28) {
+    if (!prev || prev.length !== 3) return [...next];
+    const a = clamp(alpha, 0.05, 1);
+    return [
+      clamp(Math.round(prev[0] + (next[0] - prev[0]) * a), 24, 255),
+      clamp(Math.round(prev[1] + (next[1] - prev[1]) * a), 24, 255),
+      clamp(Math.round(prev[2] + (next[2] - prev[2]) * a), 24, 255)
+    ];
+  }
+
+  function blendLevels(prev, next, alpha = 0.28) {
+    if (!prev || !prev.lo || !prev.hi) return next;
+    const a = clamp(alpha, 0.05, 1);
+    const lo = [0, 1, 2].map(i => clamp(Math.round(prev.lo[i] + (next.lo[i] - prev.lo[i]) * a), 0, 237));
+    const hi = [0, 1, 2].map(i => clamp(Math.round(prev.hi[i] + (next.hi[i] - prev.hi[i]) * a), lo[i] + 18, 255));
+    return { lo, hi };
   }
 
   function applyTone(val, expMul, contrastFactor, gamma) {
@@ -2647,8 +2821,9 @@ const NegLoupePipeline = (() => {
     }
 
     const base = params.base || detectFilmBase(inPx, w, h, mode);
-    const levels = params.levels || buildAutoLevels(inPx, w, h, base, mode);
-    const [lutR, lutG, lutB] = buildLuts(base, levels, params);
+    const levels = params.levels || buildAutoLevels(inPx, w, h, base, mode, {
+      preserveBaseBalance: Boolean(params.preserveBaseBalance)
+    });
     const len = inPx.length;
 
     if (mode === 'bw') {
@@ -2677,6 +2852,8 @@ const NegLoupePipeline = (() => {
       }
       return { base, levels };
     }
+
+    const [lutR, lutG, lutB] = buildLuts(base, levels, params);
 
     // Color C-41 fast LUT pass with gentle saturation preservation.
     const sat = 1.06;
@@ -2914,6 +3091,8 @@ const NegLoupePipeline = (() => {
     detectFilmBase,
     sampleBaseAt,
     buildAutoLevels,
+    blendBase,
+    blendLevels,
     buildLuts,
     processImageData,
     generateSampleNegativePixels
@@ -2955,10 +3134,13 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
   const toggleAdjustBtn = el('toggleAdjust');
   const fileInput = el('fileInput');
   const toastEl = el('stageToast');
+  const toastTextEl = el('toastText');
+  const toastUndoBtn = el('toastUndo');
   const noticeEl = el('statusNotice');
   const errorBox = el('errorBox');
   const pickBanner = el('pickBanner');
   const freezeBadge = el('freezeBadge');
+  const zoomBtn = el('zoomBtn');
 
   // Offscreen buffers for fast LUT-based real-time inversion.
   const srcCanvas = document.createElement('canvas');
@@ -3015,11 +3197,21 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
   let rafId = 0;
   let frozen = false;
   let picking = false;
+  let zoomed = false;
+  let panX = 0;
+  let panY = 0;
+  let panActive = false;
+  let panMoved = false;
+  let panStartX = 0;
+  let panStartY = 0;
+  let panOriginX = 0;
+  let panOriginY = 0;
   let autoBase = [...NegLoupePipeline.DEFAULT_COLOR_BASE];
   let manualBase = null;
   let cachedLevels = null;
   let lastLevelTs = 0;
   let toastTimer = 0;
+  let currentUndo = null;
   let noticeKey = null;
 
   function t(key) {
@@ -3042,14 +3234,83 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
     }
   }
 
-  function showToast(text) {
+  function hideToast() {
+    clearTimeout(toastTimer);
+    currentUndo = null;
+    if (toastUndoBtn) toastUndoBtn.hidden = true;
+    if (!toastEl) return;
+    try {
+      if (typeof toastEl.hidePopover === 'function' && toastEl.matches(':popover-open')) {
+        toastEl.hidePopover();
+      }
+    } catch {}
+    toastEl.hidden = true;
+  }
+
+  function showToast(text, options = {}) {
     if (!toastEl) return;
     clearTimeout(toastTimer);
-    toastEl.textContent = text;
+    const undoAction = typeof options.undoAction === 'function' ? options.undoAction : null;
+    const duration = options.duration || (undoAction ? 5200 : 2000);
+    currentUndo = undoAction;
+    if (toastTextEl) toastTextEl.textContent = text;
+    else toastEl.textContent = text;
+    if (toastUndoBtn) {
+      toastUndoBtn.hidden = !undoAction;
+      toastUndoBtn.textContent = t('undo');
+    }
     toastEl.hidden = false;
-    toastTimer = setTimeout(() => {
-      toastEl.hidden = true;
-    }, 1800);
+    try {
+      if (typeof toastEl.showPopover === 'function' && !toastEl.matches(':popover-open')) {
+        toastEl.showPopover();
+      }
+    } catch {}
+    toastTimer = setTimeout(() => hideToast(), duration);
+  }
+
+  if (toastUndoBtn) {
+    toastUndoBtn.onclick = () => {
+      const fn = currentUndo;
+      hideToast();
+      if (fn) fn();
+    };
+  }
+
+  function captureSnapshot() {
+    const w = rawOriginalCanvas.width;
+    const h = rawOriginalCanvas.height;
+    const imageData = (w > 0 && h > 0) ? rawOriginalCtx.getImageData(0, 0, w, h) : null;
+    return {
+      sourceType,
+      prefs: { ...prefs },
+      manualBase: manualBase ? [...manualBase] : null,
+      imageData
+    };
+  }
+
+  function restoreSnapshot(snap) {
+    if (!snap) return;
+    stopCamera();
+    frozen = false;
+    setPicking(false);
+    setNotice(null);
+    prefs = { ...DEFAULT_PREFS, ...snap.prefs };
+    manualBase = snap.manualBase ? [...snap.manualBase] : null;
+    sourceType = snap.sourceType || 'sample-color';
+    if (snap.imageData) {
+      rawOriginalCanvas.width = snap.imageData.width;
+      rawOriginalCanvas.height = snap.imageData.height;
+      rawOriginalCtx.putImageData(snap.imageData, 0, 0);
+    }
+    savePrefs();
+    updateModeUi();
+    updateSliderUi();
+    updateSourceBadge();
+    updateFreezeUi();
+    syncTransformedSource();
+    recomputeBaseAndLevels(!manualBase, false);
+    renderFrame();
+    showToast(t('undone'));
   }
 
   function setNotice(key) {
@@ -3088,15 +3349,76 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
       import: 'sourceImport'
     };
     el('sourceBadge').textContent = t(map[sourceType] || 'sourceSampleColor');
+    updateSampleBtnUi();
+    updateActionEmphasis();
+  }
+
+  function updateSampleBtnUi() {
+    const btn = el('sampleBtn');
+    if (!btn) return;
+    const nextKey = sourceType === 'sample-color' ? 'sampleBw' : 'sampleColor';
+    btn.dataset.text = nextKey;
+    btn.textContent = t(nextKey);
+  }
+
+  function updateActionEmphasis() {
+    const isLive = Boolean(stream);
+    const freezeBtn = el('freezeBtn');
+    freezeBtn.disabled = !isLive;
+    if (!isLive && frozen) frozen = false;
+
+    let primaryId = 'cameraBtn';
+    if (isLive && !frozen) primaryId = 'freezeBtn';
+    else if ((isLive && frozen) || sourceType === 'import') primaryId = 'saveBtn';
+
+    for (const id of ['cameraBtn', 'importBtn', 'freezeBtn', 'pickBaseBtn', 'saveBtn']) {
+      el(id).classList.toggle('is-primary', id === primaryId);
+    }
   }
 
   function updateFreezeUi() {
+    const isLive = Boolean(stream);
+    if (!isLive) frozen = false;
     const btn = el('freezeBtn');
     const lbl = el('freezeLabel');
+    btn.disabled = !isLive;
     btn.setAttribute('aria-pressed', frozen ? 'true' : 'false');
     lbl.textContent = t(frozen ? 'resume' : 'freeze');
     freezeBadge.hidden = !frozen;
     freezeBadge.textContent = t('frozen');
+    updateActionEmphasis();
+  }
+
+  function updateZoomUi() {
+    const scale = zoomed ? 2 : 1;
+    if (!zoomed) {
+      panX = 0;
+      panY = 0;
+    }
+    stage.classList.toggle('zoomed', zoomed);
+    canvas.style.transform = zoomed ? `translate(${panX}px, ${panY}px) scale(${scale})` : '';
+    if (zoomBtn) {
+      zoomBtn.textContent = zoomed ? '2×' : '1×';
+      zoomBtn.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
+      zoomBtn.setAttribute('aria-label', t('zoomLoupe'));
+      zoomBtn.setAttribute('title', t('zoomLoupe'));
+    }
+  }
+
+  function updateSliderStates() {
+    const disabledByMode = {
+      color: new Set(),
+      bw: new Set(['tint', 'maskStrength']),
+      raw: new Set(['exposure', 'contrast', 'temp', 'tint', 'maskStrength'])
+    };
+    const disabledSet = disabledByMode[prefs.mode] || disabledByMode.color;
+    for (const id of ['exposure', 'contrast', 'temp', 'tint', 'maskStrength']) {
+      const input = el(id);
+      const isOff = disabledSet.has(id);
+      input.disabled = isOff;
+      const item = input.closest('.slider-item');
+      if (item) item.classList.toggle('is-disabled', isOff);
+    }
   }
 
   function updateModeUi() {
@@ -3107,6 +3429,7 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     }
+    updateSliderStates();
   }
 
   function updateSliderUi() {
@@ -3129,6 +3452,9 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
     const [r, g, b] = base || autoBase;
     el('baseSwatch').style.background = `rgb(${r}, ${g}, ${b})`;
     el('baseText').textContent = `${String(r).padStart(3, ' ')} · ${String(g).padStart(3, ' ')} · ${String(b).padStart(3, ' ')}`;
+    const chip = el('baseChip');
+    chip.classList.toggle('is-manual', Boolean(manualBase));
+    chip.setAttribute('aria-label', t('baseResetTip'));
   }
 
   function translate() {
@@ -3144,6 +3470,7 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
       el(id).setAttribute('aria-label', dict[id]);
     }
     el('baseChip').setAttribute('title', dict.baseResetTip);
+    el('baseChip').setAttribute('aria-label', dict.baseResetTip);
 
     for (const node of document.querySelectorAll('[data-text]')) {
       const key = node.dataset.text;
@@ -3156,6 +3483,7 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
 
     updateSourceBadge();
     updateFreezeUi();
+    updateZoomUi();
     if (noticeKey) noticeEl.textContent = dict[noticeKey] || '';
 
     const fb = el('feedback');
@@ -3214,16 +3542,24 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
     return true;
   }
 
-  function recomputeBaseAndLevels(force = false) {
+  function recomputeBaseAndLevels(force = false, smooth = false) {
     if (!srcImageData) return;
     const w = srcImageData.width;
     const h = srcImageData.height;
     const targetMode = prefs.mode === 'bw' ? 'bw' : 'color';
     if (force || !manualBase) {
-      autoBase = NegLoupePipeline.detectFilmBase(srcImageData.data, w, h, targetMode);
+      const detected = NegLoupePipeline.detectFilmBase(srcImageData.data, w, h, targetMode);
+      autoBase = (smooth && !force && autoBase)
+        ? NegLoupePipeline.blendBase(autoBase, detected, 0.28)
+        : detected;
     }
     const activeBase = manualBase || autoBase;
-    cachedLevels = NegLoupePipeline.buildAutoLevels(srcImageData.data, w, h, activeBase, targetMode);
+    const nextLevels = NegLoupePipeline.buildAutoLevels(srcImageData.data, w, h, activeBase, targetMode, {
+      preserveBaseBalance: Boolean(manualBase)
+    });
+    cachedLevels = (smooth && !force && cachedLevels)
+      ? NegLoupePipeline.blendLevels(cachedLevels, nextLevels, 0.28)
+      : nextLevels;
     updateBaseChip(activeBase);
   }
 
@@ -3240,7 +3576,8 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
       tint: prefs.tint,
       maskStrength: prefs.maskStrength,
       base: activeBase,
-      levels: cachedLevels
+      levels: cachedLevels,
+      preserveBaseBalance: Boolean(manualBase)
     });
     if (res?.base && !manualBase) {
       autoBase = res.base;
@@ -3344,7 +3681,7 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
       rawOriginalCtx.drawImage(video, 0, 0, w, h);
       syncTransformedSource();
       if (!cachedLevels || ts - lastLevelTs > 420) {
-        recomputeBaseAndLevels(!manualBase);
+        recomputeBaseAndLevels(!cachedLevels, Boolean(cachedLevels));
         lastLevelTs = ts;
       }
       renderFrame();
@@ -3403,9 +3740,12 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
     pickBanner.hidden = !picking;
   }
 
-  // Export inverted positive as local PNG
+  // Export inverted positive as local PNG with timestamp to avoid collisions
   function savePng() {
-    const filename = `neg-loupe-${RELEASE}.png`;
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+    const filename = `neg-loupe-${RELEASE}-${stamp}.png`;
     const fallback = () => {
       try {
         const a = document.createElement('a');
@@ -3517,28 +3857,39 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
     el(id).onchange = () => savePrefs();
   }
 
-  el('sampleColorBtn').onclick = () => { loadSample('color'); showToast(t('sampleColor')); };
-  el('sampleBwBtn').onclick = () => { loadSample('bw'); showToast(t('sampleBw')); };
-
-  el('autoBaseBtn').onclick = () => {
-    manualBase = null;
-    recomputeBaseAndLevels(true);
-    renderFrame();
-    showToast(t('baseAutoDone'));
+  el('sampleBtn').onclick = () => {
+    const nextKind = sourceType === 'sample-color' ? 'bw' : 'color';
+    const shouldOfferUndo = sourceType === 'import';
+    const snap = shouldOfferUndo ? captureSnapshot() : null;
+    loadSample(nextKind);
+    if (shouldOfferUndo) {
+      showToast(t(nextKind === 'bw' ? 'sampleBw' : 'sampleColor'), {
+        undoAction: () => restoreSnapshot(snap)
+      });
+    } else {
+      showToast(t(nextKind === 'bw' ? 'sampleBw' : 'sampleColor'));
+    }
   };
 
   el('baseChip').onclick = () => {
     manualBase = null;
-    recomputeBaseAndLevels(true);
+    recomputeBaseAndLevels(true, false);
     renderFrame();
     showToast(t('baseAutoDone'));
   };
+
+  if (zoomBtn) {
+    zoomBtn.onclick = () => {
+      zoomed = !zoomed;
+      updateZoomUi();
+    };
+  }
 
   el('rotateBtn').onclick = () => {
     prefs.rotation = (prefs.rotation + 90) % 360;
     savePrefs();
     syncTransformedSource();
-    recomputeBaseAndLevels(!manualBase);
+    recomputeBaseAndLevels(!manualBase, false);
     renderFrame();
   };
 
@@ -3547,11 +3898,12 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
     savePrefs();
     updateSliderUi();
     syncTransformedSource();
-    recomputeBaseAndLevels(!manualBase);
+    recomputeBaseAndLevels(!manualBase, false);
     renderFrame();
   };
 
   el('resetAdjustBtn').onclick = () => {
+    const snap = captureSnapshot();
     prefs.exposure = 0;
     prefs.contrast = 0;
     prefs.temp = 0;
@@ -3560,12 +3912,16 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
     prefs.flipH = false;
     prefs.rotation = 0;
     manualBase = null;
+    zoomed = false;
     savePrefs();
     updateSliderUi();
+    updateZoomUi();
     syncTransformedSource();
-    recomputeBaseAndLevels(true);
+    recomputeBaseAndLevels(true, false);
     renderFrame();
-    showToast(t('resetDone'));
+    showToast(t('resetDone'), {
+      undoAction: () => restoreSnapshot(snap)
+    });
   };
 
   el('cameraBtn').onclick = () => { void toggleCamera(); };
@@ -3577,6 +3933,7 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
   };
 
   el('freezeBtn').onclick = () => {
+    if (!stream) return;
     frozen = !frozen;
     updateFreezeUi();
     if (stream && !frozen && !rafId) {
@@ -3588,8 +3945,51 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
   el('pickBaseBtn').onclick = () => setPicking(!picking);
   el('saveBtn').onclick = () => savePng();
 
+  // Double-click canvas to toggle 2x loupe zoom (when not picking base).
+  canvas.addEventListener('dblclick', event => {
+    if (picking) return;
+    event.preventDefault();
+    zoomed = !zoomed;
+    updateZoomUi();
+  });
+
+  // Pointer pan when zoomed 2x.
+  canvas.addEventListener('pointerdown', event => {
+    if (!zoomed || event.button !== 0) return;
+    panActive = true;
+    panMoved = false;
+    panStartX = event.clientX;
+    panStartY = event.clientY;
+    panOriginX = panX;
+    panOriginY = panY;
+    stage.classList.add('panning');
+    try { canvas.setPointerCapture(event.pointerId); } catch {}
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!panActive) return;
+    const dx = event.clientX - panStartX;
+    const dy = event.clientY - panStartY;
+    if (Math.hypot(dx, dy) > 6) panMoved = true;
+    const maxX = Math.max(40, stage.clientWidth * 0.45);
+    const maxY = Math.max(40, stage.clientHeight * 0.45);
+    panX = Math.max(-maxX, Math.min(maxX, panOriginX + dx));
+    panY = Math.max(-maxY, Math.min(maxY, panOriginY + dy));
+    canvas.style.transform = `translate(${panX}px, ${panY}px) scale(2)`;
+  });
+  const endPan = () => {
+    if (!panActive) return;
+    panActive = false;
+    stage.classList.remove('panning');
+  };
+  canvas.addEventListener('pointerup', endPan);
+  canvas.addEventListener('pointercancel', endPan);
+
   // Sample film base directly from clicked canvas coordinates.
   canvas.addEventListener('click', event => {
+    if (panMoved) {
+      panMoved = false;
+      return;
+    }
     if (!picking || !srcImageData) return;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -3597,7 +3997,7 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
     const ny = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
     manualBase = NegLoupePipeline.sampleBaseAt(srcImageData.data, srcImageData.width, srcImageData.height, nx, ny);
     setPicking(false);
-    recomputeBaseAndLevels(false);
+    recomputeBaseAndLevels(false, false);
     renderFrame();
     showToast(t('basePicked'));
   });
@@ -3622,6 +4022,7 @@ if (typeof module !== 'undefined') module.exports = NegLoupePipeline;
     } else if (event.key === 'Escape' && picking) {
       setPicking(false);
     } else if (event.key === ' ' && !dialog.open && event.target.tagName !== 'BUTTON') {
+      if (!stream) return;
       event.preventDefault();
       el('freezeBtn').click();
     }

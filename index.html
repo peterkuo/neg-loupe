@@ -49,7 +49,6 @@
             <span class="corner br"></span>
           </div>
           <div id="pickBanner" class="pick-banner" hidden data-text="pickHint">Tap an unexposed orange border to sample the film base</div>
-          <div id="stageToast" class="toast" role="status" aria-live="polite" hidden></div>
           <div id="statusNotice" class="notice" role="status" hidden></div>
           <div id="errorBox" class="error-box" role="alert" hidden>
             <p id="errorText" data-text="runtimeError">Something went wrong.</p>
@@ -58,12 +57,21 @@
         </div>
 
         <div class="meta-strip">
-          <span id="sourceBadge" class="meta-chip" data-text="sourceSampleColor">Sample C-41</span>
-          <button id="baseChip" type="button" class="base-chip" title="Film base RGB">
-            <span id="baseSwatch" class="base-swatch" aria-hidden="true"></span>
-            <span id="baseText" class="mono" dir="ltr">234 · 144 · 82</span>
-          </button>
-          <span id="freezeBadge" class="meta-chip state-frozen" hidden data-text="frozen">Frozen</span>
+          <div class="meta-left">
+            <span id="sourceBadge" class="meta-chip" data-text="sourceSampleColor">Sample C-41</span>
+            <span id="freezeBadge" class="meta-chip state-frozen" hidden data-text="frozen">Frozen</span>
+          </div>
+          <div class="meta-right">
+            <button id="zoomBtn" type="button" class="zoom-chip mono" aria-pressed="false" title="Toggle 2x loupe zoom">1×</button>
+            <button id="baseChip" type="button" class="base-chip" title="Tap to re-detect film base automatically">
+              <span id="baseSwatch" class="base-swatch" aria-hidden="true"></span>
+              <span id="baseText" class="mono" dir="ltr">234 · 144 · 82</span>
+              <svg class="base-reset-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -107,9 +115,7 @@
           </div>
 
           <div class="utility-row">
-            <button id="sampleColorBtn" type="button" class="mini-btn" data-text="sampleColor">C-41 sample</button>
-            <button id="sampleBwBtn" type="button" class="mini-btn" data-text="sampleBw">B&amp;W sample</button>
-            <button id="autoBaseBtn" type="button" class="mini-btn" data-text="autoBase">Auto base</button>
+            <button id="sampleBtn" type="button" class="mini-btn" data-text="sampleBw">B&amp;W sample</button>
             <button id="rotateBtn" type="button" class="mini-btn" data-text="rotate">Rotate 90°</button>
             <button id="flipBtn" type="button" class="mini-btn" aria-pressed="false" data-text="flip">Flip H</button>
             <button id="resetAdjustBtn" type="button" class="mini-btn" data-text="resetTone">Reset</button>
@@ -117,7 +123,7 @@
         </div>
 
         <div class="action-bar">
-          <button id="cameraBtn" type="button" class="act-btn" aria-pressed="false">
+          <button id="cameraBtn" type="button" class="act-btn is-primary" aria-pressed="false">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 8h3l2-3h6l2 3h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/>
               <circle cx="12" cy="14" r="3.5"/>
@@ -135,7 +141,7 @@
           </button>
           <input id="fileInput" type="file" accept="image/*" hidden>
 
-          <button id="freezeBtn" type="button" class="shutter-btn" aria-pressed="false">
+          <button id="freezeBtn" type="button" class="act-btn" aria-pressed="false" disabled>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="8"/>
               <circle cx="12" cy="12" r="3"/>
@@ -148,7 +154,7 @@
               <path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
               <circle cx="12" cy="12" r="5"/>
             </svg>
-            <span data-text="pickBase">Sample</span>
+            <span data-text="pickBase">Pick base</span>
           </button>
 
           <button id="saveBtn" type="button" class="act-btn">
@@ -215,5 +221,9 @@
       </div>
     </footer>
   </dialog>
+  <div id="stageToast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>

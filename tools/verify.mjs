@@ -384,3 +384,43 @@ test('C-41 orange mask removal and B&W inversion pipeline accuracy', () => {
   assert.equal(bwDst.data[0], bwDst.data[1]);
   assert.equal(bwDst.data[1], bwDst.data[2]);
 });
+
+test('manual eyedropper preserves channel balance and EMA blends smoothly', () => {
+  const sample = NegLoupePipeline.generateSampleNegativePixels(300, 200, 'color');
+  const baseA = [234, 144, 82];
+  const baseB = [234, 144, 132];
+  const levelsA = NegLoupePipeline.buildAutoLevels(sample.data, sample.width, sample.height, baseA, 'color', { preserveBaseBalance: true });
+  const levelsB = NegLoupePipeline.buildAutoLevels(sample.data, sample.width, sample.height, baseB, 'color', { preserveBaseBalance: true });
+  // Coupled luminance levels must share identical lo/hi across R/G/B so manual base ratios are preserved.
+  assert.equal(levelsA.lo[0], levelsA.lo[1]);
+  assert.equal(levelsA.lo[1], levelsA.lo[2]);
+  assert.equal(levelsA.hi[0], levelsA.hi[1]);
+  assert.equal(levelsA.hi[1], levelsA.hi[2]);
+
+  const dstA = { data: new Uint8ClampedArray(sample.data.length) };
+  const dstB = { data: new Uint8ClampedArray(sample.data.length) };
+  NegLoupePipeline.processImageData(sample, dstA, sample.width, sample.height, {
+    mode: 'color', exposure: 0, contrast: 0, temp: 0, tint: 0, maskStrength: 100, base: baseA, levels: levelsA, preserveBaseBalance: true
+  });
+  NegLoupePipeline.processImageData(sample, dstB, sample.width, sample.height, {
+    mode: 'color', exposure: 0, contrast: 0, temp: 0, tint: 0, maskStrength: 100, base: baseB, levels: levelsB, preserveBaseBalance: true
+  });
+  const x = Math.round(sample.width * (0.05 + (0.06 + (1.5 / 6) * 0.42) * 0.90));
+  const y = Math.round(sample.height * (0.13 + 0.925 * 0.74));
+  const i = (y * sample.width + x) * 4;
+  const blueShift = Math.abs(dstB.data[i + 2] - dstA.data[i + 2]);
+  assert.ok(blueShift >= 15, 'Manual base shift should measurably move mid-gray B channel, got delta=' + blueShift);
+
+  const blendedBase = NegLoupePipeline.blendBase([200, 140, 80], [240, 160, 100], 0.25);
+  assert.deepEqual(blendedBase, [210, 145, 85]);
+  const blendedLevels = NegLoupePipeline.blendLevels({ lo: [0, 0, 0], hi: [200, 200, 200] }, { lo: [40, 40, 40], hi: [240, 240, 240] }, 0.5);
+  assert.deepEqual(blendedLevels, { lo: [20, 20, 20], hi: [220, 220, 220] });
+});
+
+test('context-aware primary CTA, top-layer toast and streamlined controls', () => {
+  const html = read('index.html');
+  assert.match(html, /id="cameraBtn"[^>]*class="[^"]*\bis-primary\b/);
+  assert.match(html, /id="freezeBtn"[^>]*\bdisabled\b/);
+  assert.match(html, /id="stageToast"[^>]*popover="manual"/);
+  assert.doesNotMatch(html, /id="autoBaseBtn"/);
+});
